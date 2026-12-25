@@ -170,43 +170,27 @@
         window.location.href = (lastPos && !lastPos.includes('members.html')) ? lastPos : 'index.html';
     }
 
-    async function loadMembers() {
-        try {
-            const response = await fetch('members.md?v=' + Date.now());
-            if (!response.ok) return {};
-            const text = await response.text();
-            const members = {};
-            text.split('\n').forEach(line => {
-                line = line.trim();
-                if (line && !line.startsWith('#') && line.includes(':')) {
-                    const [token, von, bis, level] = line.split(':');
-                    members[token.toLowerCase()] = { von, bis, level: level?.trim().toLowerCase() || 'bronze' };
-                }
-            });
-            return members;
-        } catch (e) { return {}; }
-    }
+    const AUTH_WORKER = 'https://snails-auth.dragonschain.workers.dev';
 
     async function doLogin() {
         const input = document.getElementById('token-input').value.trim().toLowerCase();
         const loginBtn = document.getElementById('main-login-btn');
         loginBtn.innerText = "PRÜFE...";
 
-        const hashed = await sha256(input);
-        const members = await loadMembers();
-        const member = members[hashed];
-
-        if (member) {
-            const today = new Date().toISOString().split('T')[0];
-            if (today >= member.von && today <= member.bis) {
-                localStorage.setItem('ss_member_token', input);
-                localStorage.setItem('ss_member_von', member.von);
-                localStorage.setItem('ss_member_bis', member.bis);
-                localStorage.setItem('ss_member_level', member.level);
-                showStatus(input, member.von, member.bis, member.level);
-                /* setTimeout(goBack, 1200); */
-            } else { showError(); }
-        } else { showError(); }
+        try {
+            const r = await fetch(AUTH_WORKER + '/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ token: input })
+            });
+            const member = await r.json();
+            if (!member.ok) return showError();
+            localStorage.setItem('ss_member_token', input);
+            localStorage.setItem('ss_member_von', member.von);
+            localStorage.setItem('ss_member_bis', member.bis);
+            localStorage.setItem('ss_member_level', member.level);
+            showStatus(input, member.von, member.bis, member.level);
+        } catch (e) { showError(); }
     }
 
     function showError() {

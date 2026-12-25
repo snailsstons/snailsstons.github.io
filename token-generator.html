@@ -322,7 +322,7 @@ select option { background: #111; }
             <span class="result-val token-val" id="res-token">—</span>
         </div>
         <div class="result-row">
-            <span class="result-key">SHA-256 Hash (wird in members.md gespeichert)</span>
+            <span class="result-key">SHA-256 Hash (wird im Auth-Worker gespeichert)</span>
             <span class="result-val hash-val" id="res-hash">—</span>
         </div>
         <div class="result-row">
@@ -347,7 +347,7 @@ select option { background: #111; }
     <div class="action-grid" id="action-grid" style="display:none;">
         <button class="btn-action" onclick="copyToken()">📋 TOKEN KOPIEREN</button>
         <button class="btn-action" onclick="showEmail()">✉️ E-MAIL VORLAGE</button>
-        <button class="btn-action primary" onclick="pushToGitHub()">🚀 → GITHUB</button>
+        <button class="btn-action primary" onclick="pushToGitHub()">🚀 → MEMBER SPEICHERN</button>
         <button class="btn-action" onclick="resetForm()">↺ NEU</button>
     </div>
 
@@ -390,7 +390,7 @@ async function sha256(str) {
 function randomToken(name) {
     const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
     let rand = '';
-    for (let i = 0; i < 8; i++) rand += chars[Math.floor(Math.random() * chars.length)];
+    for (let i = 0; i < 8; i++) rand += chars[crypto.getRandomValues(new Uint32Array(1))[0] % chars.length];
     const prefix = name ? name.toLowerCase().replace(/[^a-z0-9]/g, '').substring(0, 4) : 'snail';
     return `${prefix}-${rand}`;
 }
@@ -523,58 +523,28 @@ async function ghGetSHA(path) {
     return null;
 }
 
+// Speichert den neuen Member im Auth-Worker (Name bleibt wegen des Buttons)
 async function pushToGitHub() {
     if (!currentToken || !currentHash) return;
-    const { repo, branch, token } = ghCfg();
-    if (!repo || !token) {
-        showPushStatus('⚠️ GitHub nicht konfiguriert. Bitte im Admin-Tool einrichten.', 'warn');
-        return;
-    }
+    let key = localStorage.getItem('ss_admin_key') || prompt('Admin-Key des Workers:');
+    if (!key) return;
 
-    showPushStatus('⏳ Lade members.md...', 'info');
-
-    // Bestehende members.md laden
-    const path = 'members.md';
-    const apiUrl = `https://api.github.com/repos/${repo}/contents/${path}?ref=${branch}`;
-    const ghHeaders = {
-        Authorization: `token ${token}`,
-        Accept: 'application/vnd.github.v3+json'
-    };
-
-    let existing = '# SnailsStons Members\n# Format: hash:von:bis:level\n# Tokens sind SHA-256 gehasht\n\n';
-    let sha = null;
+    showPushStatus('⏳ Speichere Member...', 'info');
     try {
-        const r = await fetch(apiUrl, { headers: ghHeaders });
+        const r = await fetch('https://snails-auth.dragonschain.workers.dev/admin/add', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Admin-Key': key },
+            body: JSON.stringify({ hash: currentHash, von: currentVon, bis: currentBis, level: selectedTier })
+        });
         if (r.ok) {
-            const j = await r.json();
-            sha = j.sha;
-            existing = atob(j.content.replace(/\n/g, ''));
+            localStorage.setItem('ss_admin_key', key);
+            showPushStatus('✅ Gespeichert – Member kann sich einloggen.', 'success');
+        } else {
+            localStorage.removeItem('ss_admin_key');
+            showPushStatus('❌ Abgelehnt. Admin-Key prüfen.', 'error');
         }
-    } catch(e) {}
-
-    // Neuen Eintrag anhängen
-    const newLine = `${currentHash}:${currentVon}:${currentBis}:${selectedTier}\n`;
-    const newContent = existing.trimEnd() + '\n' + newLine;
-
-    showPushStatus('⏳ Pushe members.md...', 'info');
-
-    const body = {
-        message: `Token Generator: neuer ${selectedTier} Member – ${currentVon}`,
-        content: btoa(unescape(encodeURIComponent(newContent))),
-        branch
-    };
-    if (sha) body.sha = sha;
-
-    const put = await fetch(`https://api.github.com/repos/${repo}/contents/${path}`, {
-        method: 'PUT',
-        headers: { ...ghHeaders, 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
-    });
-
-    if (put.ok) {
-        showPushStatus('✅ members.md aktualisiert – Member kann sich einloggen.', 'success');
-    } else {
-        showPushStatus('❌ Push fehlgeschlagen. GitHub Token prüfen.', 'error');
+    } catch (e) {
+        showPushStatus('❌ Worker nicht erreichbar.', 'error');
     }
 }
 
