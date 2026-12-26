@@ -77,42 +77,6 @@
 <div class="container">
     
     <div class="card">
-        <h2>Mitglieder-Liste (members.md) 
-            <div style="display:flex;gap:5px;">
-                <button class="btn-lock" style="font-size:0.5rem;" onclick="reloadMembers()">↺ NEU LADEN</button>
-                <button class="btn-lock" style="font-size:0.5rem;" onclick="document.getElementById('member-file').click()">IMPORT .MD</button>
-            </div>
-        </h2>
-        <input type="file" id="member-file" class="hidden" accept=".md" onchange="importMembers(this)">
-        <div id="member-manager">
-            <div class="grid" style="grid-template-columns: 1fr 1fr 1fr 1fr 50px; margin-bottom:10px;">
-                <input type="text" id="m-token" placeholder="Token">
-                <input type="date" id="m-von">
-                <input type="date" id="m-bis">
-                <select id="m-level">
-                    <option value="bronze">Bronze</option>
-                    <option value="silver">Silver</option>
-                    <option value="gold">Gold</option>
-                </select>
-                <button class="btn" onclick="addMember()">+</button>
-            </div>
-            <div style="display:flex;gap:6px;margin-bottom:10px;align-items:center;">
-                <input type="text" id="hash-preview-input" placeholder="Token zum Hashen testen..." style="flex:1;font-size:0.7rem;padding:6px 8px;">
-                <button class="btn btn-sec" style="width:auto;padding:6px 10px;font-size:0.65rem;" onclick="previewHash()">🔒 HASH</button>
-            </div>
-            <div id="hash-preview-out" style="display:none;background:#050505;border:1px solid #222;border-radius:6px;padding:8px;font-size:0.55rem;color:#666;font-family:monospace;word-break:break-all;margin-bottom:10px;"></div>
-            <table id="member-table">
-                <thead><tr><th>Token</th><th>Von</th><th>Bis</th><th>Level</th><th></th></tr></thead>
-                <tbody></tbody>
-            </table>
-            <button class="btn" style="margin-top:15px; background: var(--success);" onclick="exportMembers()">💾 MEMBERS.MD EXPORTIEREN & HOCHLADEN</button>
-            <div id="export-reminder" style="display:none; margin-top:10px; padding:10px; background:#1a1a00; border:1px solid var(--gold); border-radius:8px; font-size:0.75rem; color:var(--gold);">
-                ⚠️ Datei heruntergeladen! Jetzt <strong>members.md auf den Server hochladen</strong> – sonst kann der neue Member sich nicht einloggen.
-            </div>
-        </div>
-    </div>
-
-    <div class="card">
         <h2>Heft Meta-Daten
             <select id="heft-lock-btn" onchange="setHeftLevel(this.value)" style="width:auto;padding:3px 8px;font-size:0.65rem;background:#111;color:#fff;border:1px solid #444;border-radius:4px;">
                 <option value="free">🔓 Free</option>
@@ -192,7 +156,6 @@
             <button class="btn" style="flex:1;" onclick="pushHeft(currentHeftId)">🚀 HEFT → GITHUB</button>
             <button class="btn btn-sec" style="flex:1;" onclick="exportHeft(currentHeftId)">💾 DOWNLOAD</button>
         </div>
-        <button class="btn" style="background:var(--success); margin-bottom:10px;" onclick="pushMembers()">🚀 MEMBERS.MD → GITHUB</button>
         <button class="btn btn-sec" style="margin-bottom:10px; border:1px solid #ff4444; color:#ff4444;" onclick="resetHeftToFree()">🔓 ALLES AUF FREE (dieses Heft)</button>
         <div id="push-status" style="display:none; margin-top:10px; padding:10px; border-radius:8px; font-size:0.75rem;"></div>
         <button class="btn btn-sec" style="margin-top:10px; background:var(--danger);" onclick="clearLocal()">RESET & BLIND SYNC</button>
@@ -201,7 +164,6 @@
 
 <script>
     let currentHeftId = "0";
-    let members = [];
 
     // Muss vor init() stehen – blindSync braucht getGHConfig
     function getGHConfig() {
@@ -212,54 +174,15 @@
         };
     }
 
-    async function reloadMembers() {
-        localStorage.removeItem('snail_members');
-        members = [];
-        await loadMembersFromServer();
-        renderMembers();
-    }
-
-    async function loadMembersFromServer() {
-        try {
-            const res = await fetch('members.md?v=' + Date.now());
-            if (!res.ok) return;
-            const text = await res.text();
-            members = [];
-            text.split('\n').forEach(line => {
-                line = line.trim();
-                if (line && !line.startsWith('#') && line.includes(':')) {
-                    const parts = line.split(':');
-                    if (parts.length >= 3) {
-                        members.push({
-                            token: parts[0].trim(),
-                            von:   parts[1].trim(),
-                            bis:   parts[2].trim(),
-                            level: parts[3] ? parts[3].trim().toLowerCase() : 'bronze'
-                        });
-                    }
-                }
-            });
-            saveMembers();
-            showStatus(`${members.length} Members geladen`);
-        } catch(e) {}
-    }
-
     async function init() {
         const local = localStorage.getItem('snail_v50_data');
-        const localMembers = localStorage.getItem('snail_members');
         
         if(!local) await blindSync(); 
         else Object.assign(hefte, JSON.parse(local));
         
-        if(localMembers) {
-            members = JSON.parse(localMembers);
-        } else {
-            // Automatisch members.md laden wenn localStorage leer
-            await loadMembersFromServer();
-        }
-        
+        localStorage.removeItem('snail_members'); // alte Token-Liste vom Gerät löschen
+
         renderHeftSelector();
-        renderMembers();
         loadGHConfig();
         loadPlaylists();
     }
@@ -433,67 +356,6 @@
         saveLocal();
     }
 
-    // --- MEMBER MANAGEMENT ---
-    // FIX: Level-Wert wird nun mitgespeichert
-    function addMember() {
-        const t = document.getElementById('m-token').value.trim();
-        const v = document.getElementById('m-von').value;
-        const b = document.getElementById('m-bis').value;
-        const l = document.getElementById('m-level').value;
-        if(!t || !v || !b) { showStatus("Token, Von und Bis ausfüllen!"); return; }
-        members.push({ token: t, von: v, bis: b, level: l });
-        document.getElementById('m-token').value = '';
-        renderMembers();
-        saveMembers();
-        // Reminder anzeigen
-        document.getElementById('export-reminder').style.display = 'block';
-        showStatus("Member hinzugefügt – Exportieren nicht vergessen!");
-    }
-
-    // FIX: Level-Anzeige in der Tabelle ergänzt
-    function renderMembers() {
-        const tbody = document.querySelector('#member-table tbody');
-        tbody.innerHTML = '';
-        members.forEach((m, i) => {
-            const tr = document.createElement('tr');
-            tr.innerHTML = `<td>${m.token}</td><td>${m.von}</td><td>${m.bis}</td><td style="text-transform:uppercase; font-size:0.6rem; color:var(--gold)">${m.level || 'bronze'}</td><td><button class="btn-lock active" onclick="delMember(${i})">X</button></td>`;
-            tbody.appendChild(tr);
-        });
-    }
-
-    function delMember(i) {
-        members.splice(i, 1);
-        renderMembers();
-        saveMembers();
-    }
-
-    function importMembers(input) {
-        const file = input.files[0];
-        if(!file) return;
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            const lines = e.target.result.split('\n');
-            members = [];
-            lines.forEach(line => {
-                line = line.trim();
-                if(line.includes(':') && !line.startsWith('#')) {
-                    const parts = line.split(':');
-                    if(parts.length >= 3) {
-                        members.push({ 
-                            token: parts[0].trim(), 
-                            von: parts[1].trim(), 
-                            bis: parts[2].trim(),
-                            level: parts[3] ? parts[3].trim().toLowerCase() : 'bronze'
-                        });
-                    }
-                }
-            });
-            renderMembers();
-            saveMembers();
-        };
-        reader.readAsText(file);
-    }
-
     // --- MD STORY IMPORT ---
     function importStoryMD(input) {
         const file = input.files[0];
@@ -634,46 +496,10 @@
         };
     }
 
-    async function previewHash() {
-        const val = document.getElementById('hash-preview-input').value.trim();
-        if (!val) return;
-        const h = await sha256(val);
-        const out = document.getElementById('hash-preview-out');
-        out.style.display = 'block';
-        out.innerHTML = `<span style="color:#555;">Token:</span> <span style="color:var(--gold);">${val}</span><br><span style="color:#555;">Hash:</span> ${h}`;
-    }
-
-    // SHA-256 via Web Crypto API
-    async function sha256(str) {
-        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str.toLowerCase()));
-        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-    }
-
-    async function buildMembersContent() {
-        let txt = "# SnailsStons Members\n# Format: hash:von:bis:level\n# Tokens sind SHA-256 gehasht – Klartext nie speichern!\n\n";
-        for (const m of members) {
-            const hash = await sha256(m.token);
-            txt += `${hash}:${m.von}:${m.bis}:${m.level || 'bronze'}\n`;
-        }
-        return txt;
-    }
-
-    async function exportMembers() {
-        showStatus("Hashe Tokens...");
-        const txt = await buildMembersContent();
-        downloadFile(txt, 'members.md', 'text/markdown');
-        document.getElementById('export-reminder').style.display = 'block';
-        showStatus("members.md heruntergeladen – jetzt auf Server hochladen!");
-    }
-
     // --- SHARED ---
     function saveLocal() {
         localStorage.setItem('snail_v50_data', JSON.stringify(hefte));
         showStatus("Stand gesichert!");
-    }
-
-    function saveMembers() {
-        localStorage.setItem('snail_members', JSON.stringify(members));
     }
 
     function showStatus(txt) {
@@ -814,17 +640,6 @@
         if (ok) {
             showPushStatus(`✅ heft${id}.js → GitHub/data/ ✓ Cloudflare baut jetzt neu (~60s).`, 'var(--success)');
             showStatus(`Heft ${id} auf GitHub!`);
-        }
-    }
-
-    async function pushMembers() {
-        showPushStatus('⏳ Hashe Tokens & pushe members.md...', '#888');
-        const txt = await buildMembersContent();
-        const ok = await ghPushFile('members.md', txt, 'Admin: Update members.md');
-        if (ok) {
-            showPushStatus('✅ members.md → GitHub ✓ Sofort aktiv.', 'var(--success)');
-            showStatus("members.md auf GitHub!");
-            document.getElementById('export-reminder').style.display = 'none';
         }
     }
 
