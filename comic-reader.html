@@ -798,6 +798,19 @@
                 return;
             }
 
+            // Heft-Level: Member-Hefte nur mit gültigem Login und passender Stufe
+            const loggedIn = !!localStorage.getItem('ss_member_token')
+                && new Date().toISOString().split('T')[0] <= (localStorage.getItem('ss_member_bis') || '');
+            if (currentData.members === true && !(loggedIn && hasLevel(currentData.level || 'bronze'))) {
+                const need = (currentData.level || 'bronze').toUpperCase();
+                document.getElementById('info-display').innerText = "GESPERRT";
+                container.innerHTML = `<div style="text-align:center; margin-top:150px; padding:0 20px;">
+                    <h3 style="color:var(--gold);">🔒 Dieses Heft ist für ${need} Member.</h3>
+                    <p><a href="members.html" style="color:var(--gold);">Zum Member-Login</a></p>
+                    <p><a href="index.html" style="color:#888;">Zurück zur Übersicht</a></p></div>`;
+                return;
+            }
+
             currentData.seiten.forEach((seite, sIndex) => {
                 const slide = document.createElement('div');
                 slide.className = 'slide';

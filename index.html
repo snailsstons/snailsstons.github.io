@@ -297,11 +297,13 @@
 
             // Hier ist der Fix: Sauberer onclick Aufruf über die openReader Funktion!
             const memberOnly = h.members === true || catLocked === true;
-            const locked = memberOnly && !isMember();
+            const reqLevel = (h.members === true && h.level) || 'bronze';
+            const locked = memberOnly && !(isMember() && hasLevel(reqLevel));
+            const lockLabel = reqLevel === 'gold' ? '🥇 Gold' : reqLevel === 'silver' ? '🥈 Silver' : 'Members Only';
             return `
                 <div class="heft-card ${locked ? 'locked' : ''}" onclick="${locked ? 'openMembersPage()' : 'openReader('+id+')'}">
                     ${memberOnly ? '<div class="member-badge">⭐ MEMBERS</div>' : ''}
-                    ${locked ? '<div class="lock-overlay"><div class="lock-icon">🔒</div><div class="lock-label">Members Only</div></div>' : ''}
+                    ${locked ? '<div class="lock-overlay"><div class="lock-icon">🔒</div><div class="lock-label">${lockLabel}</div></div>' : ''}
                     <div class="prog-bar">${progress}%</div>
                     <div class="media-box">
                         ${media}
