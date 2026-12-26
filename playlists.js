@@ -38,6 +38,6 @@ window.playlistMap = [
       27,
       28
     ],
-    "membersOnly": true
+    "membersOnly": false
   }
 ];
