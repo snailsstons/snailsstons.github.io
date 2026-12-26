@@ -284,7 +284,7 @@
             );
         }
 
-        function createCardHtml(id, h) {
+        function createCardHtml(id, h, catLocked) {
             const progress = calculateProgress(id);
             let media = '';
             const isVid = h.video && (h.video.endsWith('.mp4') || h.video.endsWith('.mov'));
@@ -296,10 +296,11 @@
             }
 
             // Hier ist der Fix: Sauberer onclick Aufruf über die openReader Funktion!
-            const locked = h.members === true && !isMember();
+            const memberOnly = h.members === true || catLocked === true;
+            const locked = memberOnly && !isMember();
             return `
                 <div class="heft-card ${locked ? 'locked' : ''}" onclick="${locked ? 'openMembersPage()' : 'openReader('+id+')'}">
-                    ${h.members === true ? '<div class="member-badge">⭐ MEMBERS</div>' : ''}
+                    ${memberOnly ? '<div class="member-badge">⭐ MEMBERS</div>' : ''}
                     ${locked ? '<div class="lock-overlay"><div class="lock-icon">🔒</div><div class="lock-label">Members Only</div></div>' : ''}
                     <div class="prog-bar">${progress}%</div>
                     <div class="media-box">
@@ -333,7 +334,7 @@
                     if(!h.members && h.released !== true) return;
                     if(!hasCharacter(h, window.activeFilter)) return;
                     
-                    catHtml += createCardHtml(id, h);
+                    catHtml += createCardHtml(id, h, cat.membersOnly);
                     assignedHefteIds.add(id.toString());
                     hasItems = true;
                     totalHefteFound++;
