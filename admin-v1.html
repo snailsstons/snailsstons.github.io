@@ -597,6 +597,7 @@
         const { repo, branch, token } = getGHConfig();
         try {
             const res = await fetch(`https://api.github.com/repos/${repo}/contents/${path}?ref=${branch}`, {
+                cache: 'no-store',
                 headers: { Authorization: `token ${token}`, Accept: 'application/vnd.github.v3+json' }
             });
             if (res.ok) { const d = await res.json(); return d.sha; }
@@ -785,14 +786,26 @@
         { titel: "⭐ Members Only", hefte: [], membersOnly: true }
     ];
 
-    function loadPlaylists() {
+    // Live-Stand aus playlists.js laden; nur ungepushte Änderungen haben Vorrang
+    async function loadPlaylists() {
         const saved = localStorage.getItem('snail_playlists');
         if (saved) playlists = JSON.parse(saved);
+        if (!localStorage.getItem('snail_playlists_dirty')) {
+            try {
+                const res = await fetch('playlists.js?v=' + Date.now());
+                if (res.ok) {
+                    const win = {};
+                    new Function('window', await res.text())(win);
+                    if (Array.isArray(win.playlistMap)) playlists = win.playlistMap;
+                }
+            } catch (e) { console.warn('playlists.js nicht geladen:', e); }
+        }
         renderRubriken();
     }
 
     function savePlaylists() {
         localStorage.setItem('snail_playlists', JSON.stringify(playlists));
+        localStorage.setItem('snail_playlists_dirty', '1');
     }
 
     function renderRubriken() {
@@ -884,12 +897,13 @@
         el.textContent = '⏳ Pushe playlists.js...';
         const ok = await ghPushFile('playlists.js', content, 'Admin: Update playlists.js');
         if (ok) {
+            localStorage.removeItem('snail_playlists_dirty');
             el.style.color = 'var(--success)'; el.style.border = '1px solid var(--success)';
             el.textContent = '✅ playlists.js → GitHub ✓';
             showStatus('Rubriken gespeichert!');
         } else {
             el.style.color = 'var(--danger)'; el.style.border = '1px solid var(--danger)';
-            el.textContent = '❌ Push fehlgeschlagen.';
+            el.textContent = document.getElementById('push-status').textContent || '❌ Push fehlgeschlagen.';
         }
     }
 
