@@ -27,19 +27,12 @@ window.playlistMap = [
     "hefte": [
       0,
       2
-    ]
+    ],
+    "membersOnly": false
   },
   {
     "titel": "⭐ Members Only",
     "hefte": [],
     "membersOnly": true
-  },
-  {
-    "titel": "Dragons Chain Mrs. Drag",
-    "hefte": [
-      27,
-      28
-    ],
-    "membersOnly": false
   }
 ];
