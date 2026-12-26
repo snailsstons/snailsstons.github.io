@@ -24,9 +24,9 @@ window.playlistMap = [
   {
     "titel": "🖇️ Experimente, Schmierheft",
     "hefte": [
-      0
-    ],
-    "membersOnly": true
+      0,
+      2
+    ]
   },
   {
     "titel": "⭐ Members Only",
