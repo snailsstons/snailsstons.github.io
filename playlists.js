@@ -32,17 +32,5 @@ window.playlistMap = [
     "titel": "⭐ Members Only",
     "hefte": [],
     "membersOnly": true
-  },
-  {
-    "titel": "Neue Rubrik",
-    "hefte": []
-  },
-  {
-    "titel": "Neue Rubrik",
-    "hefte": []
-  },
-  {
-    "titel": "Neue Rubrik",
-    "hefte": []
   }
 ];
