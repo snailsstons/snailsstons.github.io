@@ -832,7 +832,10 @@
                     ${r.hefte.map((id, hIdx) => `
                         <span style="background:#1a1a1a;border:1px solid #333;border-radius:4px;padding:2px 6px;font-size:0.6rem;color:var(--gold);display:flex;align-items:center;gap:4px;">
                             ${id}: ${hefte[id]?.titel || '?'}
-                            <button onclick="toggleHeftAccess(${id}, this)" style="background:none;border:1px solid #444;border-radius:4px;color:#fff;cursor:pointer;font-size:0.6rem;padding:2px 5px;">${hefte[id]?.members ? '⭐ Member' : '🔓 Free'}</button>
+                            <select onchange="setHeftAccess(${id}, this.value, this)" style="width:auto;background:#111;border:1px solid #444;border-radius:4px;color:#fff;font-size:0.6rem;padding:2px 4px;">
+                                ${[['free','🔓 Free'],['bronze','🥉 Bronze'],['silver','🥈 Silver'],['gold','🥇 Gold']].map(([v,t]) =>
+                                    `<option value="${v}" ${(hefte[id]?.members ? (hefte[id].level || 'bronze') : 'free') === v ? 'selected' : ''}>${t}</option>`).join('')}
+                            </select>
                             <button onclick="removeHeftFromRubrik(${rIdx},${hIdx})" style="background:none;border:none;color:#555;cursor:pointer;font-size:0.7rem;padding:0;">✕</button>
                         </span>`).join('')}
                 </div>
@@ -891,12 +894,12 @@
         savePlaylists(); renderRubriken();
     }
 
-    // Free/Member für ein Heft umschalten und sofort pushen.
+    // Level eines Hefts (Free/Bronze/Silver/Gold) setzen und sofort pushen.
     // Ändert nur den Zugriff im aktuellen GitHub-Stand, nicht den Rest der Datei.
-    async function toggleHeftAccess(id, btn) {
+    async function setHeftAccess(id, level, sel) {
         const { repo, branch, token } = getGHConfig();
         if (!repo || !token) { showStatus('GitHub nicht konfiguriert!'); return; }
-        btn.disabled = true; btn.textContent = '⏳';
+        sel.disabled = true;
         try {
             const res = await fetch(`https://api.github.com/repos/${repo}/contents/data/heft${id}.js?ref=${branch}`, {
                 cache: 'no-store',
@@ -906,16 +909,15 @@
             const remote = {};
             new Function('hefte', await res.text())(remote);
             const h = remote[id];
-            const toMember = !h.members;
             const apply = x => {
-                x.members = toMember;
-                if (toMember) x.level = x.level || 'bronze'; else delete x.level;
+                x.members = level !== 'free';
+                if (x.members) x.level = level; else delete x.level;
             };
             apply(h);
-            const ok = await ghPushFile(`data/heft${id}.js`, `hefte["${id}"] = ${JSON.stringify(h, null, 2)};\n`, `Admin: Heft ${id} ${toMember ? 'Member' : 'Free'}`);
+            const ok = await ghPushFile(`data/heft${id}.js`, `hefte["${id}"] = ${JSON.stringify(h, null, 2)};\n`, `Admin: Heft ${id} ${level}`);
             if (!ok) throw new Error(document.getElementById('push-status').textContent);
             if (hefte[id]) { apply(hefte[id]); saveLocal(); }
-            showStatus(`Heft ${id} ist jetzt ${toMember ? 'Member' : 'Free'} (live in ca. 1 Min.)`);
+            showStatus(`Heft ${id} ist jetzt ${level} (live in ca. 1 Min.)`);
             if (String(currentHeftId) === String(id)) loadHeft(currentHeftId);
         } catch (e) { alert('Nicht gespeichert: ' + e.message); }
         renderRubriken();
