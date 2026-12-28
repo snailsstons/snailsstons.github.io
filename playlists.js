@@ -1,18 +1,18 @@
 window.playlistMap = [
   {
-    "titel": "Gandia und Umgebung",
-    "hefte": [
-      18,
-      19,
-      20
-    ]
-  },
-  {
     "titel": "Stella allein unterwegs",
     "hefte": [
       14,
       16,
       19
+    ]
+  },
+  {
+    "titel": "Gandia und Umgebung",
+    "hefte": [
+      18,
+      19,
+      20
     ]
   },
   {
@@ -29,13 +29,20 @@ window.playlistMap = [
     "hefte": [
       0,
       2
-    ],
-    "membersOnly": true
+    ]
   },
   {
     "titel": "⭐ Members Only",
     "hefte": [
-      6
+      28
+    ],
+    "membersOnly": true
+  },
+  {
+    "titel": "Dragons Chain Mrs. Drag",
+    "hefte": [
+      27,
+      28
     ],
     "membersOnly": false
   }
