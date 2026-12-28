@@ -21,7 +21,8 @@ window.playlistMap = [
       15,
       26,
       25,
-      6
+      6,
+      11
     ]
   },
   {
