@@ -1,7 +1,7 @@
 hefte["5"] = {
   "titel": "Heft 5",
   "cover": "cover.jpg",
-  "released": true,
+  "released": false,
   "locDna": "",
   "teaser": "Schnecken auf Tour: Reisfelder, Fischerboote und eine leuchtende Nacht. Felix will alles fotografieren, Stella hadert mit Schilf, Archie schwärmt von Tradition – und Luna zeigt, dass das wahre Licht von unten kommt. Auf nach Cullera!",
   "coverStory": "Schnecken auf Tour: Reisfelder, Fischerboote und eine leuchtende Nacht. Felix will alles fotografieren, Stella hadert mit Schilf, Archie schwärmt von Tradition – und Luna zeigt, dass das wahre Licht von unten kommt. Auf nach Cullera!",
@@ -167,6 +167,5 @@ hefte["5"] = {
       "members": true
     }
   ],
-  "members": true,
-  "level": "gold"
+  "members": false
 };
