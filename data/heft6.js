@@ -83,6 +83,5 @@ hefte["6"] = {
       "members": true
     }
   ],
-  "members": true,
-  "level": "gold"
+  "members": false
 };
