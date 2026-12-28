@@ -13,7 +13,8 @@ window.playlistMap = [
       18,
       19,
       20
-    ]
+    ],
+    "membersOnly": true
   },
   {
     "titel": "Shorts",
@@ -22,14 +23,7 @@ window.playlistMap = [
       26,
       25,
       6,
-      11
-    ]
-  },
-  {
-    "titel": "🖇️ Experimente, Schmierheft",
-    "hefte": [
-      0,
-      2,
+      11,
       4,
       5,
       7,
@@ -38,7 +32,17 @@ window.playlistMap = [
       10,
       12,
       13
-    ]
+    ],
+    "membersOnly": true
+  },
+  {
+    "titel": "🖇️ Experimente, Schmierheft",
+    "hefte": [
+      0,
+      2,
+      1
+    ],
+    "membersOnly": true
   },
   {
     "titel": "⭐ Members Only",
@@ -46,10 +50,5 @@ window.playlistMap = [
       28
     ],
     "membersOnly": true
-  },
-  {
-    "titel": "Dragons Chain Mrs. Drag",
-    "hefte": [],
-    "membersOnly": false
   }
 ];
