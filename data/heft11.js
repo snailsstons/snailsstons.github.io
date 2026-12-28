@@ -354,5 +354,7 @@ hefte["11"] = {
       ]
     }
   ],
-  "coverStory": "Von den Spuren der Borgias bis zum geheimnisvollen Torreón del Pino 🐌🏰 Felix scannt QR-Codes, Stella sucht nach Couture-Inspiration und Archie doziert über Päpste. Doch wer beobachtet sie aus der Ferne? Ein Tag voller Geschichte und Stil in Gandia."
+  "coverStory": "Von den Spuren der Borgias bis zum geheimnisvollen Torreón del Pino 🐌🏰 Felix scannt QR-Codes, Stella sucht nach Couture-Inspiration und Archie doziert über Päpste. Doch wer beobachtet sie aus der Ferne? Ein Tag voller Geschichte und Stil in Gandia.",
+  "members": true,
+  "level": "gold"
 };
