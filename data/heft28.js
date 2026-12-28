@@ -1,7 +1,7 @@
 hefte["28"] = {
   "titel": "Die Architektur des Halts",
   "teaser": "„Ein Harness ist kein Accessoire, es ist ein Versprechen.“ Mrs. Drag präsentiert das „Guardian“-Dress. Eine exklusive Materialstudie über industrielles Gurtband, Edelstahl und die Kunst der absoluten Kontrolle. Willkommen in der Welt von Dragons Chain.",
-  "released": false,
+  "released": true,
   "cover": "cover.jpg",
   "seiten": [
     {
@@ -194,5 +194,6 @@ hefte["28"] = {
     }
   ],
   "coverStory": "„Ein Harness ist kein Accessoire, es ist ein Versprechen.“ Mrs. Drag präsentiert das „Guardian“-Dress. Eine exklusive Materialstudie über industrielles Gurtband, Edelstahl und die Kunst der absoluten Kontrolle. Willkommen in der Welt von Dragons Chain.",
-  "members": false
+  "members": true,
+  "level": "bronze"
 };
