@@ -1,7 +1,7 @@
 hefte["27"] = {
   "titel": "Das Artefakt der Disziplin",
   "teaser": "„Ein Harness ist kein Accessoire, es ist ein Statement.“ Mrs. Drag präsentiert höchstpersönlich das neueste Masterpiece von Dragons Chain. Zwischen technischer Brillanz und kühler Eleganz erklärt sie Stella und der Gruppe, warum Gurtband die neue Seide ist.",
-  "released": true,
+  "released": false,
   "cover": "cover.jpg",
   "seiten": [
     {
@@ -194,6 +194,5 @@ hefte["27"] = {
     }
   ],
   "coverStory": "„Ein Harness ist kein Accessoire, es ist ein Statement.“ Mrs. Drag präsentiert höchstpersönlich das neueste Masterpiece von Dragons Chain. Zwischen technischer Brillanz und kühler Eleganz erklärt sie Stella und der Gruppe, warum Gurtband die neue Seide ist.",
-  "members": true,
-  "level": "gold"
+  "members": false
 };
