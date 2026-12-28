@@ -29,17 +29,27 @@ window.playlistMap = [
     "titel": "🖇️ Experimente, Schmierheft",
     "hefte": [
       0,
-      2
+      2,
+      4,
+      5,
+      7,
+      8,
+      9,
+      10,
+      12,
+      13
     ]
   },
   {
     "titel": "⭐ Members Only",
     "hefte": [
-      28,
-      10,
-      12,
-      13
+      28
     ],
     "membersOnly": true
+  },
+  {
+    "titel": "Dragons Chain Mrs. Drag",
+    "hefte": [],
+    "membersOnly": false
   }
 ];
