@@ -1,7 +1,7 @@
 hefte["10"] = {
   "titel": "Heft 10",
   "cover": "cover.jpg",
-  "released": true,
+  "released": false,
   "locDna": "",
   "teaser": "Rauschhafte Nächte im Hafen von Gandia! 🐌🍸 Während Archie in der Buddha Bar auf die mysteriöse Salome trifft und seine Prinzipien im Martini ertränkt, sorgt Felix für Stimmung und Stella für den modischen Glanz. Eine Nacht, die alles verändert. #SoundSteel #SnailsStons #BuddhaBar #Gandia #Salome",
   "coverStory": "",
@@ -432,6 +432,5 @@ hefte["10"] = {
       "level": "silver"
     }
   ],
-  "members": true,
-  "level": "gold"
+  "members": false
 };
