@@ -1,6 +1,6 @@
 hefte["15"] = {
   "titel": "Der Weg nach Valencia und zurück",
-  "released": false,
+  "released": true,
   "cover": "cover.jpg",
   "teaser": "Felix plant den ultimativen Valencia-Trip – doch der Bus hat Sonntagsruhe. Während alle paniken, führt Luna sie einfach los. Durch Reisfelder, über Kanäle, vorbei an Burgen und durch ein Feuchtgebiet – bis die Reise im Bus zurück nach Gandia endet. Eine Reise ohne Plan. Mit Biolumineszenz, 8000 Jahre alten Malereien und einem Magier der Stille. #SoundSteel #SnailsStons #DerWeg",
   "locDna": "",
