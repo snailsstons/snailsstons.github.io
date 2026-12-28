@@ -1,7 +1,7 @@
 hefte["4"] = {
   "titel": "Heft 4",
   "cover": "cover.jpg",
-  "released": false,
+  "released": true,
   "locDna": "",
   "teaser": "Felix plan den ultimativen Valencia-Trip – doch der Bus hat Sonntagsruhe. Während alle paniken, führt Luna sie einfach ins Blumenfeld. Lektion: Umwege sind die besten Abenteuer. 🐌🌼",
   "coverStory": "",
@@ -166,5 +166,7 @@ hefte["4"] = {
       ],
       "members": true
     }
-  ]
+  ],
+  "members": true,
+  "level": "gold"
 };
