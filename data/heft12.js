@@ -1,7 +1,7 @@
 hefte["12"] = {
   "titel": "Heft 12",
   "cover": "cover.jpg",
-  "released": true,
+  "released": false,
   "locDna": "",
   "teaser": "Stadttour mit Schnecken: Felix scannt, Stella glänzt, Archie doziert, Luna schweigt – und Salome lauert im Hintergrund. Gandia deluxe. 🐌📱",
   "coverStory": "",
@@ -161,6 +161,5 @@ hefte["12"] = {
       ]
     }
   ],
-  "members": true,
-  "level": "gold"
+  "members": false
 };
