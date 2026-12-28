@@ -1,7 +1,7 @@
 hefte["7"] = {
   "titel": "Heft 7",
   "cover": "cover.jpg",
-  "released": false,
+  "released": true,
   "locDna": "",
   "teaser": "Neue Burg, alte Steine – und noch ältere Kunst. Felix staunt über den Turm mit Baum, Stella über die Aussicht, Archie über arabische Graffiti – und Luna entdeckt 8.000 Jahre alte Kritzeleien. Geschichte zum Anfassen (für Schnecken).",
   "coverStory": "",
@@ -161,5 +161,6 @@ hefte["7"] = {
       ]
     }
   ],
-  "members": false
+  "members": true,
+  "level": "gold"
 };
