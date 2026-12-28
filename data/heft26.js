@@ -1,7 +1,7 @@
 hefte["26"] = {
   "titel": "Die Designerin",
   "teaser": "Stella trägt ihr Mesh-Harness mit Stolz – doch wo kommt es eigentlich her? Ein Treffen im Café am Busbahnhof bringt sie mit Mrs. Drag zusammen, der Designerin hinter Dragons Chain. Ein Gespräch über Handwerk, Stil und die Kunst, sich in Szene zu setzen.",
-  "released": true,
+  "released": false,
   "cover": "cover.jpg",
   "seiten": [
     {
@@ -197,5 +197,6 @@ hefte["26"] = {
       "level": "gold"
     }
   ],
-  "coverStory": "Stella trägt ihr Mesh-Harness mit Stolz – doch wo kommt es eigentlich her? Ein Treffen im Café am Busbahnhof bringt sie mit Mrs. Drag zusammen, der Designerin hinter Dragons Chain. Ein Gespräch über Handwerk, Stil und die Kunst, sich in Szene zu setzen."
+  "coverStory": "Stella trägt ihr Mesh-Harness mit Stolz – doch wo kommt es eigentlich her? Ein Treffen im Café am Busbahnhof bringt sie mit Mrs. Drag zusammen, der Designerin hinter Dragons Chain. Ein Gespräch über Handwerk, Stil und die Kunst, sich in Szene zu setzen.",
+  "members": false
 };
