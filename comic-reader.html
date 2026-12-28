@@ -589,9 +589,9 @@
         window.hefte = window.hefte || {};
 
         function getHeftLabel(id, data) {
-            if (data && data.typ) return data.typ.toUpperCase();
+            if (data && data.typ) return data.typ.toUpperCase() + ' ' + id;
             if (id === '0') return '✏️ SCHMIERHEFT';
-            return 'HEFT';
+            return 'HEFT ' + id;
         }
 
         function getHeftTitel(data) {

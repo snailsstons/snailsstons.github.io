@@ -303,12 +303,12 @@
             return `
                 <div class="heft-card ${locked ? 'locked' : ''}" onclick="${locked ? 'openMembersPage()' : 'openReader('+id+')'}">
                     ${memberOnly ? '<div class="member-badge">⭐ MEMBERS</div>' : ''}
-                    ${locked ? '<div class="lock-overlay"><div class="lock-icon">🔒</div><div class="lock-label">${lockLabel}</div></div>' : ''}
+                    ${locked ? `<div class="lock-overlay"><div class="lock-icon">🔒</div><div class="lock-label">${lockLabel}</div></div>` : ''}
                     <div class="prog-bar">${progress}%</div>
                     <div class="media-box">
                         ${media}
                         <div class="heft-info">
-                            <div style="font-size:0.5rem; color:var(--gold); letter-spacing:1px; font-weight:700;">${(h.typ || 'HEFT').toUpperCase()}</div>
+                            <div style="font-size:0.5rem; color:var(--gold); letter-spacing:1px; font-weight:700;">${(h.typ || 'HEFT').toUpperCase()} ${id}</div>
                             <div class="heft-title">${h.titel || 'STORY'}</div>
                         </div>
                     </div>
