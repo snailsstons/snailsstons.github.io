@@ -1069,7 +1069,12 @@
         }
 
         function shareHeft() {
-            const url = window.location.href;
+            // Share-Seite mit fester Vorschau (gebaut von tools/build_share.py)
+            let url = window.location.href;
+            if (currentData && (currentData.released === true || currentData.members === true)) {
+                const seite = currentPageIndex > 0 ? '-' + (currentPageIndex + 1) : '';
+                url = new URL(`share/${HEFT_ID}${seite}.html`, window.location.href).href;
+            }
             if (navigator.share) {
                 const hId = new URLSearchParams(window.location.search).get('heft') || '1';
                 const hd  = (typeof hefte !== 'undefined') ? hefte[hId] : null;
