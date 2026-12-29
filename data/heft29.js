@@ -126,5 +126,6 @@ hefte["29"] = {
   ],
   "coverStory": "Weihnachten auf der Burg Xàtiva: ein König kopfüber, ein Bus am Abgrund und ein Keks aus Beton.",
   "members": false,
-  "demnaechst": true
+  "demnaechst": true,
+  "ab": "2026-12-30"
 };
