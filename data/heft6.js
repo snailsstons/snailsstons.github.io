@@ -83,5 +83,6 @@ hefte["6"] = {
       "members": true
     }
   ],
-  "members": false
+  "members": false,
+  "demnaechst": true
 };
