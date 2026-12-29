@@ -157,9 +157,8 @@
             <button class="btn" style="flex:1;" onclick="pushHeft(currentHeftId)">🚀 HEFT → GITHUB</button>
             <button class="btn btn-sec" style="flex:1;" onclick="exportHeft(currentHeftId)">💾 DOWNLOAD</button>
         </div>
-        <button class="btn btn-sec" style="margin-bottom:10px; border:1px solid #ff4444; color:#ff4444;" onclick="resetHeftToFree()">🔓 ALLES AUF FREE (dieses Heft)</button>
         <div id="push-status" style="display:none; margin-top:10px; padding:10px; border-radius:8px; font-size:0.75rem;"></div>
-        <button class="btn btn-sec" style="margin-top:10px; background:var(--danger);" onclick="clearLocal()">RESET & BLIND SYNC</button>
+        <button class="btn btn-sec" style="margin-top:10px; background:var(--danger);" onclick="clearLocal()">🔄 NEU VON GITHUB LADEN</button>
     </div>
 </div>
 
@@ -203,11 +202,17 @@
                     const heftFiles = files.filter(f => f.name.match(/^heft\d+\.js$/));
                     for (const f of heftFiles) {
                         try {
-                            const fileRes = await fetch(f.download_url);
-                            const code = await fileRes.text();
+                            const fileRes = await fetch(f.url, {
+                                cache: 'no-store',
+                                headers: { Authorization: `token ${token}`, Accept: 'application/vnd.github.raw+json' }
+                            });
+                            if (!fileRes.ok) throw new Error(fileRes.status);
+                            const bytes = new Uint8Array(await fileRes.arrayBuffer());
+                            const code = new TextDecoder().decode(bytes);
                             // hefte["N"] = {...} eval-safe ausführen
                             const fn = new Function('hefte', code);
                             fn(hefte);
+                            setStand(f.name.match(/\d+/)[0], await blobSha(bytes));
                         } catch(e) { console.warn('Fehler beim Laden:', f.name, e); }
                     }
                     saveLocal();
@@ -368,6 +373,7 @@
             if (!result) { showStatus("Fehler beim Parsen der MD-Datei!"); return; }
 
             const id = result.id;
+            if (hefte[id] && !confirm(`Heft ${id} gibt es schon.\n\nImport ersetzt das ganze Heft: Werbung, Making-of und Member-Sperren gehen verloren.\n\nWirklich ersetzen?`)) return;
             hefte[id] = result.heft;
             saveLocal();
             renderHeftSelector();
@@ -378,8 +384,8 @@
 
             const statusEl = document.getElementById('import-status');
             statusEl.style.display = 'block';
-            statusEl.innerHTML = `✅ Heft ${id} importiert: <strong>${result.heft.titel}</strong> – ${result.heft.seiten.length} Seiten, ${result.heft.seiten.reduce((s,p)=>s+p.panels.length,0)} Panels.<br>➡️ Jetzt <strong>💾 HEFT EXPORTIEREN</strong> klicken → als heft${id}.js in /data/ hochladen.`;
-            showStatus(`Heft ${id} geladen – Export nicht vergessen!`);
+            statusEl.innerHTML = `✅ Heft ${id} importiert: <strong>${result.heft.titel}</strong> – ${result.heft.seiten.length} Seiten, ${result.heft.seiten.reduce((s,p)=>s+p.panels.length,0)} Panels.<br>➡️ Jetzt <strong>🚀 HEFT → GITHUB</strong> tippen.`;
+            showStatus(`Heft ${id} geladen – Push nicht vergessen!`);
         };
         reader.readAsText(file);
         input.value = ''; // Reset für erneuten Import
@@ -518,24 +524,6 @@
         saveLocal();
     }
 
-    function resetHeftToFree() {
-        const h = hefte[currentHeftId];
-        if (!h) return;
-        // Heft-Level
-        h.members = false; delete h.level;
-        // Alle Seiten
-        if (h.seiten) h.seiten.forEach(s => {
-            s.members = false; delete s.level;
-            // Alle Panels
-            if (s.panels) s.panels.forEach(p => {
-                p.members = false; p.bonus = false; delete p.level;
-            });
-        });
-        saveLocal();
-        loadHeft(currentHeftId);
-        showStatus(`Heft ${currentHeftId} – alles auf Free gesetzt!`);
-    }
-
     function exportHeft(id) {
         const h = hefte[id];
         const data = `hefte["${id}"] = ${JSON.stringify(h, null, 2)};\n`;
@@ -543,8 +531,9 @@
     }
 
     function clearLocal() {
-        if(confirm("Lokal löschen und data/ neu einlesen?")) {
+        if(confirm("Neu von GitHub laden?\n\nNicht gepushte Änderungen gehen verloren.")) {
             localStorage.removeItem('snail_v50_data');
+            localStorage.removeItem('snail_sha');
             location.reload();
         }
     }
@@ -633,13 +622,52 @@
         } catch(e) { showPushStatus('❌ Netzwerkfehler: ' + e.message, 'var(--danger)'); return false; }
     }
 
+    // --- SCHUTZ VOR ÜBERSCHREIBEN ---
+    // Merkt sich je Heft, auf welchem GitHub-Stand die Kopie auf dem Gerät beruht
+    async function blobSha(bytes) {
+        const kopf = new TextEncoder().encode(`blob ${bytes.length}\0`);
+        const alles = new Uint8Array(kopf.length + bytes.length);
+        alles.set(kopf); alles.set(bytes, kopf.length);
+        const h = await crypto.subtle.digest('SHA-1', alles);
+        return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    function getStand(id) { return JSON.parse(localStorage.getItem('snail_sha') || '{}')[id]; }
+    function setStand(id, sha) {
+        const alle = JSON.parse(localStorage.getItem('snail_sha') || '{}');
+        alle[id] = sha;
+        localStorage.setItem('snail_sha', JSON.stringify(alle));
+    }
+    // null = Datei gibt es noch nicht, Fehler = Stand nicht prüfbar
+    async function remoteStand(id) {
+        const { repo, branch, token } = getGHConfig();
+        const res = await fetch(`https://api.github.com/repos/${repo}/contents/data/heft${id}.js?ref=${branch}`, {
+            cache: 'no-store',
+            headers: { Authorization: `token ${token}`, Accept: 'application/vnd.github.v3+json' }
+        });
+        if (res.status === 404) return null;
+        if (!res.ok) throw new Error('GitHub antwortet mit ' + res.status);
+        return (await res.json()).sha;
+    }
+
     async function pushHeft(id) {
         const h = hefte[id];
         if (!h) return;
         showPushStatus(`⏳ Pushe heft${id}.js nach GitHub...`, '#888');
         const content = `hefte["${id}"] = ${JSON.stringify(h, null, 2)};\n`;
+        const neu = await blobSha(new TextEncoder().encode(content));
+        const { repo, token } = getGHConfig();
+        if (repo && token) {
+            let remote;
+            try { remote = await remoteStand(id); }
+            catch (e) { showPushStatus('❌ Nicht gepusht, Stand nicht prüfbar: ' + e.message, 'var(--danger)'); return; }
+            if (remote && remote !== neu && remote !== getStand(id) &&
+                !confirm(`⚠️ Heft ${id}: GitHub hat einen anderen Stand als deine Kopie (oder sie wurde noch nie abgeglichen).\n\nTrotzdem überschreiben?\n\nAbbrechen = nichts passiert. Dann "Neu von GitHub laden".`)) {
+                showPushStatus('Abgebrochen. GitHub bleibt unverändert.', '#888'); return;
+            }
+        }
         const ok = await ghPushFile(`data/heft${id}.js`, content, `Admin: Update heft${id}.js`);
         if (ok) {
+            setStand(id, neu);
             showPushStatus(`✅ heft${id}.js → GitHub/data/ ✓ Cloudflare baut jetzt neu (~60s).`, 'var(--success)');
             showStatus(`Heft ${id} auf GitHub!`);
         }
@@ -909,6 +937,8 @@
             const remote = {};
             new Function('hefte', await res.text())(remote);
             const h = remote[id];
+            const vorher = await remoteStand(id);
+            const warAktuell = vorher === getStand(id);
             const apply = x => {
                 x.released = level !== 'hidden';
                 x.members = level !== 'free' && level !== 'hidden';
@@ -917,6 +947,7 @@
             apply(h);
             const ok = await ghPushFile(`data/heft${id}.js`, `hefte["${id}"] = ${JSON.stringify(h, null, 2)};\n`, `Admin: Heft ${id} ${level}`);
             if (!ok) throw new Error(document.getElementById('push-status').textContent);
+            if (warAktuell) setStand(id, await remoteStand(id));
             if (hefte[id]) { apply(hefte[id]); saveLocal(); }
             showStatus(`Heft ${id} ist jetzt ${level} (live in ca. 1 Min.)`);
             if (String(currentHeftId) === String(id)) loadHeft(currentHeftId);
