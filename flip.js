@@ -14,12 +14,28 @@
     #flip-leaf .slide { width: 100vw; height: 100vh; }
     #flip-gloss { position: absolute; inset: 0; opacity: 0;
                   background: linear-gradient(to right, rgba(0,0,0,.65), rgba(0,0,0,0) 25%, rgba(255,255,255,.18) 75%, rgba(0,0,0,.35)); }
+    .flip-cover { position: absolute; inset: 0; background: #14110d; display: flex; align-items: center; justify-content: center;
+                  padding: 56px 14px 100px; box-sizing: border-box; }
+    .flip-cover img { max-width: 100%; max-height: 100%; border-radius: 3px 10px 10px 3px; pointer-events: none;
+                      box-shadow: -6px 0 0 #3a2f1e, 0 14px 40px rgba(0,0,0,.8); }
+    #flip-book { position: fixed; z-index: 15; touch-action: none; cursor: pointer; }
+    body.book-closed header { visibility: hidden; }
     #flip-toggle { left: 25px; background: rgba(30,30,30,.95); color: #fff; border: 1px solid #444 !important; font-size: 1.3rem; }
   `;
   document.head.appendChild(css);
 
   let on = true;
   try { on = localStorage.getItem('ss_flip') !== 'off'; } catch (e) {}
+
+  // ── Heftdeckel ──
+  let book = null, closed = false;
+  function showCover(shut) {
+    closed = shut;
+    const visible = !!book && on && closed;
+    if (book) book.style.display = visible ? 'flex' : 'none';
+    document.body.classList.toggle('book-closed', visible);
+    window.flipBook = !!book && on;     // Reader: auf Seite 1 nicht rausziehen, sondern zuklappen
+  }
 
   const btn = document.createElement('div');
   btn.id = 'flip-toggle';
@@ -29,6 +45,7 @@
   function paint() {
     btn.textContent = on ? '📖' : '↔';
     view.classList.toggle('flip-on', on);
+    showCover(closed);
   }
   btn.onclick = () => {
     on = !on;
@@ -90,20 +107,23 @@
 
   // dir +1 = vorwärts (aktuelle Seite klappt weg), -1 = zurück (alte Seite klappt herein)
   function begin(dir) {
-    const from = index(), to = from + dir, all = slides();
-    if (!all[from] || !all[to]) return null;
-    const face = all[dir > 0 ? from : to];
+    const from = book && closed ? -1 : index(), to = from + dir, all = slides();
+    const page = i => (i === -1 ? book : all[i]);
+    if (!page(from) || !page(to)) return null;
+    const face = page(dir > 0 ? from : to);
     const stage = document.createElement('div'); stage.id = 'flip-stage';
     const shade = document.createElement('div'); shade.id = 'flip-shade';
     const leaf = document.createElement('div'); leaf.id = 'flip-leaf';
     const copy = face.cloneNode(true);
+    if (face === book) { copy.removeAttribute('id'); copy.style.display = 'flex'; }
     copy.querySelectorAll('video').forEach(v => { v.removeAttribute('autoplay'); v.muted = true; });
     const gloss = document.createElement('div'); gloss.id = 'flip-gloss';
     leaf.append(copy, gloss); stage.append(shade, leaf); document.body.appendChild(stage);
     copy.scrollTop = face.scrollTop;
     const t = { dir, from, to, stage, shade, leaf, gloss, p: 0 };
     set(t, 0);
-    if (dir > 0) jump(to);
+    if (from === -1) showCover(false);
+    else if (dir > 0) jump(to);
     return t;
   }
 
@@ -125,41 +145,85 @@
       const k = Math.min(1, Math.max(0, (now - t0) / ms));
       set(t, a + (b - a) * (1 - Math.pow(1 - k, 2.2)));
       if (k < 1) return requestAnimationFrame(step);
-      jump(commit ? t.to : t.from);
+      const end = commit ? t.to : t.from;
+      jump(Math.max(0, end));
+      showCover(end === -1);
       t.stage.remove();
       busy = false;
     })(t0);
   }
 
-  view.addEventListener('touchstart', e => {
+  function onStart(e) {
     if (turn) { finish(turn, false); turn = null; }
     start = (on && !busy && e.touches.length === 1)
       ? { x: e.touches[0].clientX, y: e.touches[0].clientY, at: Date.now(), dead: false } : null;
-  }, { passive: true });
+  }
 
-  view.addEventListener('touchmove', e => {
+  function onMove(e) {
     if (!start || start.dead || busy) return;
     if (e.touches.length > 1) { start.dead = true; if (turn) { finish(turn, false); turn = null; } return; }
     const dx = e.touches[0].clientX - start.x, dy = e.touches[0].clientY - start.y;
     if (!turn) {
       if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { start.dead = true; return; }  // hoch/runter lesen
       if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+      if (closed && dx > 0) return;                 // zu: Wischen nach rechts geht beim Loslassen raus
       turn = begin(dx < 0 ? 1 : -1);
       if (!turn) { start.dead = true; return; }
     }
     if (e.cancelable) e.preventDefault();
     set(turn, Math.min(1, Math.max(0, -turn.dir * dx / (window.innerWidth * 0.85))));
-  }, { passive: false });
+  }
 
   function release(cancelled, e) {
-    if (!turn) return;
+    if (!turn) {
+      if (!cancelled && closed && start && !start.dead && e.changedTouches[0].clientX - start.x > 80) location.href = 'index.html';
+      start = null;
+      return;
+    }
     const dx = e.changedTouches[0].clientX - start.x;
     const flick = Date.now() - start.at < 300 && -turn.dir * dx > 40;
     finish(turn, !cancelled && (turn.p > 0.3 || flick));
     turn = null;
   }
-  view.addEventListener('touchend', e => release(false, e), { passive: true });
-  view.addEventListener('touchcancel', e => release(true, e), { passive: true });
+  function listen(el) {
+    el.addEventListener('touchstart', onStart, { passive: true });
+    el.addEventListener('touchmove', onMove, { passive: false });
+    el.addEventListener('touchend', e => release(false, e), { passive: true });
+    el.addEventListener('touchcancel', e => release(true, e), { passive: true });
+  }
+  listen(view);
+
+  // Deckel bauen, sobald das Heft geladen ist
+  function buildCover() {
+    const name = (currentData && currentData.cover) || 'cover.jpg';
+    const stem = name.replace(/\.\w+$/, '');
+    const list = [...new Set([name, stem + '.webp', stem + '.jpg', 'COVER.jpg'])];
+    const img = new Image();
+    img.alt = 'Cover';
+    img.onerror = () => { const n = list.shift(); if (n) img.src = `heft${HEFT_ID}/${n}`; };
+    img.onload = () => {
+      if (book) return;
+      book = document.createElement('div');
+      book.id = 'flip-book';
+      book.className = 'flip-cover';
+      book.appendChild(img);
+      document.body.appendChild(book);
+      listen(book);
+      book.addEventListener('click', () => {      // Antippen öffnet
+        if (busy || turn) return;
+        const t = begin(1);
+        if (t) finish(t, true);
+      });
+      showCover(index() === 0 && (new URLSearchParams(location.search).get('seite') || '1') === '1');
+    };
+    img.onerror();
+  }
+  const watch = new MutationObserver(() => {
+    if (!view.querySelector('.slide')) return;
+    watch.disconnect();
+    setTimeout(buildCover, 0);
+  });
+  watch.observe(view, { childList: true });
 
   // Tastatur am PC
   document.addEventListener('keydown', e => {

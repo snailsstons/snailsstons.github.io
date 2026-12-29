@@ -997,7 +997,7 @@
         let isPullingBack = false;
 
         container.addEventListener('touchstart', (e) => {
-            if (container.scrollLeft <= 5) {
+            if (container.scrollLeft <= 5 && !window.flipBook) {
                 touchStartX = e.touches[0].clientX;
                 isPullingBack = true;
                 document.body.style.transition = 'none'; 
