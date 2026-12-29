@@ -1,6 +1,6 @@
 hefte["1"] = {
   "titel": "Gruppe gelöscht.",
-  "released": true,
+  "released": false,
   "cover": "cover_1.jpg",
   "video": "cover_1.mp4",
   "skript": "Felix entscheidet am Hafen von Gandia: Ein radikaler Neuanfang muss her.",
@@ -471,6 +471,5 @@ hefte["1"] = {
   ],
   "teaser": "Stadttour mit Schnecken: Felix scannt, Stella glänzt, Archie doziert, Luna schweigt – und Salome lauert im Hintergrund. Gandia deluxe. 🐌📱",
   "coverStory": "Telegram-Gruppe gelöscht -> Shock -> Archie schlägt Patreon vor -> Felix baut Pappschild -> Luna hatte neue Gruppe bereits vor 3 Tagen -> Alle joinen -> Luna öffnet Augen. 🐌📱",
-  "members": true,
-  "level": "gold"
+  "members": false
 };
