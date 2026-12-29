@@ -14,7 +14,7 @@ window.playlistMap = [
       19,
       20
     ],
-    "membersOnly": true
+    "membersOnly": false
   },
   {
     "titel": "Shorts",
