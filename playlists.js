@@ -35,19 +35,9 @@ window.playlistMap = [
     "membersOnly": false
   },
   {
-    "titel": "🖇️ Experimente, Schmierheft",
-    "hefte": [
-      0,
-      2,
-      1
-    ],
-    "membersOnly": true
-  },
-  {
     "titel": "⭐ Members Only",
     "hefte": [
       28,
-      29,
       6
     ],
     "membersOnly": true
