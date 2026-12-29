@@ -1,6 +1,6 @@
 hefte["19"] = {
   "titel": "Das Portal der Natur",
-  "released": true,
+  "released": false,
   "cover": "cover.jpg",
   "teaser": "Ein Portal aus Stein, versteckt in den Bergen hinter Gandia. Die Schnecken folgen einem Weg durch verbrannte Wälder und trockene Flussbetten – bis sie vor etwas stehen, das wie ein Tor in eine andere Welt wirkt. Felix will hindurch. Archie zögert. Stella sieht die Ästhetik der Zerstörung. Und Luna spürt die Stille, die nach dem Feuer kam. #SoundSteel #SnailsStons #ElPortalet #Natur #Wanderung",
   "locDna": "",
