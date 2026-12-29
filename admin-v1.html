@@ -374,6 +374,8 @@
 
             const id = result.id;
             if (hefte[id] && !confirm(`Heft ${id} gibt es schon.\n\nImport ersetzt das ganze Heft: Werbung, Making-of und Member-Sperren gehen verloren.\n\nWirklich ersetzen?`)) return;
+            // Neue Hefte starten als „Demnächst“: erst nur das Cover, Freigabe in den Rubriken
+            if (!hefte[id]) { result.heft.released = false; result.heft.demnaechst = true; }
             hefte[id] = result.heft;
             saveLocal();
             renderHeftSelector();
@@ -384,7 +386,7 @@
 
             const statusEl = document.getElementById('import-status');
             statusEl.style.display = 'block';
-            statusEl.innerHTML = `✅ Heft ${id} importiert: <strong>${result.heft.titel}</strong> – ${result.heft.seiten.length} Seiten, ${result.heft.seiten.reduce((s,p)=>s+p.panels.length,0)} Panels.<br>➡️ Jetzt <strong>🚀 HEFT → GITHUB</strong> tippen.`;
+            statusEl.innerHTML = `✅ Heft ${id} importiert: <strong>${result.heft.titel}</strong> – ${result.heft.seiten.length} Seiten, ${result.heft.seiten.reduce((s,p)=>s+p.panels.length,0)} Panels.<br>➡️ Jetzt <strong>🚀 HEFT → GITHUB</strong> tippen.${result.heft.demnaechst ? '<br>⏳ Erscheint als „Demnächst“. Freigeben unter Rubriken &amp; Playlisten.' : ''}`;
             showStatus(`Heft ${id} geladen – Push nicht vergessen!`);
         };
         reader.readAsText(file);
@@ -837,6 +839,33 @@
         localStorage.setItem('snail_playlists_dirty', '1');
     }
 
+    // Status eines Hefts wählen; bei „Demnächst“ zusätzlich das Datum
+    function statusWahl(id) {
+        const h = hefte[id];
+        const jetzt = h?.demnaechst ? 'teaser' : h?.members ? (h.level || 'bronze') : (h?.released === true ? 'free' : 'hidden');
+        const stil = 'width:auto;background:#111;border:1px solid #444;border-radius:4px;color:#fff;font-size:0.6rem;padding:2px 4px;';
+        const opts = [['hidden','🙈 Versteckt'],['teaser','⏳ Demnächst'],['free','🔓 Free'],['bronze','🥉 Bronze'],['silver','🥈 Silver'],['gold','🥇 Gold']]
+            .map(([v,t]) => `<option value="${v}" ${jetzt === v ? 'selected' : ''}>${t}</option>`).join('');
+        const datum = jetzt === 'teaser'
+            ? `<input type="date" value="${h.ab || ''}" onchange="setHeftAccess(${id}, 'teaser', this, this.value)" style="${stil}">` : '';
+        return `<select onchange="setHeftAccess(${id}, this.value, this)" style="${stil}">${opts}</select>${datum}`;
+    }
+
+    // Hefte ohne Rubrik, damit auch sie einen Status-Schalter haben
+    function renderOhneRubrik(container) {
+        const drin = new Set(playlists.flatMap(r => r.hefte.map(String)));
+        const rest = Object.keys(hefte).filter(id => !drin.has(id)).sort((a,b) => parseInt(b)-parseInt(a));
+        if (!rest.length) return;
+        const box = document.createElement('div');
+        box.style.cssText = 'border:1px dashed #333;border-radius:8px;padding:8px;margin-top:8px;';
+        box.innerHTML = `<div style="font-size:0.65rem;color:#888;margin-bottom:6px;">Ohne Rubrik (erscheinen unter „Frisch gekrochen“)</div>
+            <div style="display:flex;flex-wrap:wrap;gap:4px;">${rest.map(id => `
+                <span style="background:#1a1a1a;border:1px solid #333;border-radius:4px;padding:2px 6px;font-size:0.6rem;color:var(--gold);display:flex;align-items:center;gap:4px;">
+                    ${id}: ${hefte[id]?.titel || '?'} ${statusWahl(id)}
+                </span>`).join('')}</div>`;
+        container.appendChild(box);
+    }
+
     function renderRubriken() {
         const container = document.getElementById('rubrik-list');
         if (!container) return;
@@ -860,10 +889,7 @@
                     ${r.hefte.map((id, hIdx) => `
                         <span style="background:#1a1a1a;border:1px solid #333;border-radius:4px;padding:2px 6px;font-size:0.6rem;color:var(--gold);display:flex;align-items:center;gap:4px;">
                             ${id}: ${hefte[id]?.titel || '?'}
-                            <select onchange="setHeftAccess(${id}, this.value, this)" style="width:auto;background:#111;border:1px solid #444;border-radius:4px;color:#fff;font-size:0.6rem;padding:2px 4px;">
-                                ${[['hidden','🙈 Versteckt'],['free','🔓 Free'],['bronze','🥉 Bronze'],['silver','🥈 Silver'],['gold','🥇 Gold']].map(([v,t]) =>
-                                    `<option value="${v}" ${(hefte[id]?.members ? (hefte[id].level || 'bronze') : (hefte[id]?.released === true ? 'free' : 'hidden')) === v ? 'selected' : ''}>${t}</option>`).join('')}
-                            </select>
+                            ${statusWahl(id)}
                             <button onclick="removeHeftFromRubrik(${rIdx},${hIdx})" style="background:none;border:none;color:#555;cursor:pointer;font-size:0.7rem;padding:0;">✕</button>
                         </span>`).join('')}
                 </div>
@@ -877,6 +903,7 @@
                     <button onclick="addHeftToRubrik(${rIdx})" class="btn btn-sec" style="width:auto;padding:4px 10px;font-size:0.65rem;">+</button>
                 </div>
             </div>`).join('');
+        renderOhneRubrik(container);
     }
 
     function addRubrik() {
@@ -924,7 +951,7 @@
 
     // Level eines Hefts (Free/Bronze/Silver/Gold) setzen und sofort pushen.
     // Ändert nur den Zugriff im aktuellen GitHub-Stand, nicht den Rest der Datei.
-    async function setHeftAccess(id, level, sel) {
+    async function setHeftAccess(id, level, sel, ab) {
         const { repo, branch, token } = getGHConfig();
         if (!repo || !token) { showStatus('GitHub nicht konfiguriert!'); return; }
         sel.disabled = true;
@@ -940,9 +967,14 @@
             const vorher = await remoteStand(id);
             const warAktuell = vorher === getStand(id);
             const apply = x => {
-                x.released = level !== 'hidden';
-                x.members = level !== 'free' && level !== 'hidden';
+                const offen = level !== 'hidden' && level !== 'teaser';
+                x.released = offen;
+                x.members = offen && level !== 'free';
                 if (x.members) x.level = level; else delete x.level;
+                if (level === 'teaser') {
+                    x.demnaechst = true;
+                    if (ab !== undefined) { if (ab) x.ab = ab; else delete x.ab; }
+                } else { delete x.demnaechst; delete x.ab; }
             };
             apply(h);
             const ok = await ghPushFile(`data/heft${id}.js`, `hefte["${id}"] = ${JSON.stringify(h, null, 2)};\n`, `Admin: Heft ${id} ${level}`);

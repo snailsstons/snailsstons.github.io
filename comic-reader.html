@@ -821,6 +821,16 @@
                 return;
             }
 
+            // Nicht freigegeben: auch per direktem Link zu (dein Admin-Gerät darf zur Kontrolle rein)
+            const zu = currentData.demnaechst === true || (currentData.released !== true && currentData.members !== true);
+            if (zu && !localStorage.getItem('gh_token')) {
+                document.getElementById('info-display').innerText = "NOCH NICHT DA";
+                container.innerHTML = `<div style="margin:150px auto 0; padding:0 20px; text-align:center;">
+                    <h3 style="color:var(--gold);">⏳ Dieses Heft kriecht noch.</h3>
+                    <p><a href="index.html" style="color:var(--gold);">Zurück zur Übersicht</a></p></div>`;
+                return;
+            }
+
             currentData.seiten.forEach((seite, sIndex) => {
                 const slide = document.createElement('div');
                 slide.className = 'slide';
