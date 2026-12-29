@@ -1,6 +1,6 @@
 hefte["16"] = {
   "titel": "Einkauf mit Stella",
-  "released": true,
+  "released": false,
   "cover": "cover.jpg",
   "teaser": "Neugierig, elegant und völlig ungeniert: Stella erkundet einen Laden, von dem Archie nicht einmal weiß, dass es ihn gibt. Was sie dort findet, könnte ihr Harness-Konzept für immer verändern. #SoundSteel #SnailsStons #Gandia #SexLudics #Stilvoll",
   "locDna": "",
