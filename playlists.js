@@ -39,8 +39,7 @@ window.playlistMap = [
       9,
       10,
       12,
-      29,
-      24
+      29
     ],
     "membersOnly": false
   },
