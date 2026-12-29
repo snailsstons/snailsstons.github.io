@@ -3,19 +3,21 @@ window.playlistMap = [
     "titel": "Stella allein unterwegs",
     "hefte": [
       14,
-      16,
-      19
+      16
     ]
   },
   {
     "titel": "Gandia und Umgebung",
     "hefte": [
       18,
-      19,
       20,
       24,
       4,
-      2
+      2,
+      23,
+      22,
+      21,
+      19
     ],
     "membersOnly": false
   },
