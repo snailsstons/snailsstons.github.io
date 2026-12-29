@@ -1,7 +1,7 @@
 hefte["1"] = {
   "titel": "Gruppe gelöscht",
   "teaser": "Gruppe weg, alles weg? Felix dreht durch, Archie hat eine Idee – und Luna war längst fertig.",
-  "released": true,
+  "released": false,
   "cover": "cover.webp",
   "seiten": [
     {
@@ -125,5 +125,6 @@ hefte["1"] = {
     }
   ],
   "coverStory": "Gruppe weg, alles weg? Felix dreht durch, Archie hat eine Idee – und Luna war längst fertig.",
-  "members": false
+  "members": false,
+  "demnaechst": true
 };
