@@ -1,7 +1,7 @@
 hefte["29"] = {
   "titel": "Der Himmel brennt",
   "teaser": "Weihnachten auf der Burg Xàtiva: ein König kopfüber, ein Bus am Abgrund und ein Keks aus Beton.",
-  "released": false,
+  "released": true,
   "cover": "cover.jpg",
   "seiten": [
     {
