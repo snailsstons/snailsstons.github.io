@@ -426,8 +426,12 @@
 
             const id = result.id;
             if (hefte[id] && !confirm(`Heft ${id} gibt es schon.\n\nImport ersetzt das ganze Heft: Werbung, Making-of und Member-Sperren gehen verloren.\n\nWirklich ersetzen?`)) return;
-            // Neue Hefte starten als „Demnächst“: erst nur das Cover, Freigabe in den Rubriken
-            if (!hefte[id]) { result.heft.released = false; result.heft.demnaechst = true; }
+            // Neue und noch nicht freie Hefte starten als „Demnächst“, nie ungewollt live
+            const alt = hefte[id];
+            if (!alt || alt.released !== true) {
+                result.heft.released = false; result.heft.demnaechst = true;
+                if (alt && alt.ab) result.heft.ab = alt.ab;
+            }
             hefte[id] = result.heft;
             saveLocal();
             renderHeftSelector();
