@@ -1,6 +1,6 @@
 hefte["14"] = {
   "titel": "Stella am FKK-Strand",
-  "released": true,
+  "released": false,
   "cover": "cover.jpg",
   "locDna": "",
   "teaser": "Ein Strand, an dem die Kleidung zur Option wird. Stella entdeckt die Freiheit der Dünen – und andere, die sie teilen. Was passiert, wenn das Harness zur Wahl wird? #SoundSteel #SnailsStons #Gandia #FKK #Freiheit",
