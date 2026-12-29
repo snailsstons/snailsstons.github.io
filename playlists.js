@@ -21,7 +21,8 @@ window.playlistMap = [
       17,
       13,
       6,
-      3
+      3,
+      0
     ],
     "membersOnly": false
   },
