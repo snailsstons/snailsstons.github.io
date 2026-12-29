@@ -51,7 +51,7 @@
 
         /* --- DAS STRIKTE COMIC GRID --- */
         .page-content { 
-            padding-top: calc(var(--header-h) + 20px); padding-bottom: 90px; 
+            padding-top: calc(var(--header-h) + 20px); padding-bottom: 72px; 
             max-width: 900px; margin: 0 auto; 
             display: grid; 
             grid-template-columns: repeat(2, 1fr); /* Basis: 2 Spalten für 1:1 und 3:5 */
@@ -94,20 +94,20 @@
 
         /* Einheitliche Bottom-Buttons im STORY-Stil */
         .bottom-btn {
-            position: fixed; bottom: 25px; z-index: 20;
-            width: 60px; height: 60px; border-radius: 50%;
+            position: fixed; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 20;
+            width: 44px; height: 44px; border-radius: 50%;
             display: flex; align-items: center; justify-content: center;
-            font-weight: 900; font-size: 0.8rem; cursor: pointer;
+            font-weight: 900; font-size: 0.65rem; cursor: pointer;
             box-shadow: 0 5px 20px rgba(0,0,0,0.8);
             border: none; text-decoration: none;
             transition: transform 0.15s, box-shadow 0.15s;
         }
         .bottom-btn:active { transform: scale(0.93); box-shadow: 0 2px 10px rgba(0,0,0,0.6); }
 
-        .skript-btn { right: 25px; background: var(--gold); color: #000; }
-        .share-btn  { right: 100px; background: rgba(30,30,30,0.95); color: #fff; border: 1px solid #444 !important; font-size: 1.2rem; }
-        .audio-btn  { right: 175px; background: rgba(30,30,30,0.95); color: #fff; border: 1px solid #444 !important; font-size: 1.3rem; display: none; }
-        .prompt-btn { right: 250px; background: rgba(30,30,30,0.95); color: #fff; border: 1px solid #444 !important; font-size: 0.6rem; font-weight: 900; display: none; letter-spacing: 0.5px; }
+        .skript-btn { right: 12px; background: var(--gold); color: #000; }
+        .share-btn  { right: 64px; background: rgba(30,30,30,0.95); color: #fff; border: 1px solid #444 !important; font-size: 0.95rem; }
+        .audio-btn  { right: 116px; background: rgba(30,30,30,0.95); color: #fff; border: 1px solid #444 !important; font-size: 1rem; display: none; }
+        .prompt-btn { right: 168px; background: rgba(30,30,30,0.95); color: #fff; border: 1px solid #444 !important; font-size: 0.6rem; font-weight: 900; display: none; letter-spacing: 0.5px; }
 
         .share-btn:active { border-color: var(--gold) !important; }
         
@@ -996,7 +996,7 @@
         let isPullingBack = false;
 
         container.addEventListener('touchstart', (e) => {
-            if (container.scrollLeft <= 5) {
+            if (container.scrollLeft <= 5 && !window.flipBook) {
                 touchStartX = e.touches[0].clientX;
                 isPullingBack = true;
                 document.body.style.transition = 'none'; 
@@ -1141,5 +1141,6 @@
         </div>
     </div>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+<script src="flip.js"></script>
 </body>
 </html>

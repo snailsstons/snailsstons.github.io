@@ -15,12 +15,12 @@
     #flip-gloss { position: absolute; inset: 0; opacity: 0;
                   background: linear-gradient(to right, rgba(0,0,0,.65), rgba(0,0,0,0) 25%, rgba(255,255,255,.18) 75%, rgba(0,0,0,.35)); }
     .flip-cover { position: absolute; inset: 0; background: #14110d; display: flex; align-items: center; justify-content: center;
-                  padding: 56px 14px 100px; box-sizing: border-box; }
+                  padding: 56px 14px 68px; box-sizing: border-box; }
     .flip-cover img { max-width: 100%; max-height: 100%; border-radius: 3px 10px 10px 3px; pointer-events: none;
                       box-shadow: -6px 0 0 #3a2f1e, 0 14px 40px rgba(0,0,0,.8); }
     #flip-book { position: fixed; z-index: 15; touch-action: none; cursor: pointer; }
     body.book-closed header { visibility: hidden; }
-    #flip-toggle { left: 25px; background: rgba(30,30,30,.95); color: #fff; border: 1px solid #444 !important; font-size: 1.3rem; }
+    #flip-toggle { left: 12px; background: rgba(30,30,30,.95); color: #fff; border: 1px solid #444 !important; font-size: 1.05rem; }
   `;
   document.head.appendChild(css);
 
