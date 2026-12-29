@@ -161,6 +161,5 @@ hefte["13"] = {
       ]
     }
   ],
-  "members": false,
-  "demnaechst": true
+  "members": false
 };
