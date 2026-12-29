@@ -1,7 +1,7 @@
 hefte["2"] = {
   "titel": "Wer wir sind",
   "teaser": "Zeit für Vorstellungen: vier Schnecken brechen die vierte Wand. Und wer ist die Silhouette im Hintergrund?",
-  "released": true,
+  "released": false,
   "cover": "cover.webp",
   "seiten": [
     {
@@ -124,5 +124,7 @@ hefte["2"] = {
       ]
     }
   ],
-  "coverStory": "Zeit für Vorstellungen: vier Schnecken brechen die vierte Wand. Und wer ist die Silhouette im Hintergrund?"
+  "coverStory": "Zeit für Vorstellungen: vier Schnecken brechen die vierte Wand. Und wer ist die Silhouette im Hintergrund?",
+  "members": false,
+  "demnaechst": true
 };
