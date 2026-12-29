@@ -449,6 +449,16 @@
             }
         }
 
+        // Bild nicht da? Dann die andere Endung probieren (.webp neu, .jpg alt)
+        function bildFallback(img) {
+            if (img.dataset.alt) return false;
+            img.dataset.alt = '1';
+            const alt = img.getAttribute('src').replace(/\.(webp|jpe?g)$/i, (m, e) => e.toLowerCase() === 'webp' ? '.jpg' : '.webp');
+            if (alt === img.getAttribute('src')) return false;
+            img.src = alt;
+            return true;
+        }
+
         function openLightbox(src) {
             lbImg.src = src;
             lbScale = 1; lbTransX = 0; lbTransY = 0;
@@ -875,13 +885,13 @@
                         renderVideoPanel(wrap, imgSrc);
                     } else {
                         wrap.innerHTML = `
-                            <img src="${imgSrc}" onerror="this.style.display='none'" style="-webkit-user-drag:none; pointer-events:none;">
+                            <img src="${imgSrc}" onerror="if(!bildFallback(this))this.style.display='none'" style="-webkit-user-drag:none; pointer-events:none;">
                             <div class="tap-overlay" 
                                  style="position:absolute;inset:0;z-index:5;-webkit-user-select:none;user-select:none;"
                                  oncontextmenu="return false;"
                                  ontouchstart="this._tx=event.touches[0].clientX;this._ty=event.touches[0].clientY;"
-                                 ontouchend="const dx=Math.abs(event.changedTouches[0].clientX-this._tx),dy=Math.abs(event.changedTouches[0].clientY-this._ty);if(dx<10&&dy<10){event.preventDefault();event.stopPropagation();openLightbox('${imgSrc}');}"
-                                 onclick="event.stopPropagation();openLightbox('${imgSrc}');">
+                                 ontouchend="const dx=Math.abs(event.changedTouches[0].clientX-this._tx),dy=Math.abs(event.changedTouches[0].clientY-this._ty);if(dx<10&&dy<10){event.preventDefault();event.stopPropagation();openLightbox(this.previousElementSibling.getAttribute('src'));}"
+                                 onclick="event.stopPropagation();openLightbox(this.previousElementSibling.getAttribute('src'));">
                             </div>`;
                         checkAndReplaceWithVideo(wrap, imgSrc, vidSrc);
                     }
@@ -896,7 +906,7 @@
                         adWrap.innerHTML = `
                             <div style="font-size:0.45rem;color:#444;text-align:right;padding:0 4px 2px;letter-spacing:1px;text-transform:uppercase;">Anzeige</div>
                             <img src="heft${HEFT_ID}/${p.werbung.bild}" 
-                                 alt="${p.werbung.alt || ''}" 
+                                 alt="${p.werbung.alt || ''}" onerror="bildFallback(this)" 
                                  style="width:100%;height:auto;display:block;-webkit-user-drag:none;pointer-events:none;">
                         `;
                         content.appendChild(adWrap);
@@ -1053,7 +1063,7 @@
         function updateOGTags(hId, heftData) {
             const base = window.location.origin + window.location.pathname.replace('comic-reader.html','');
             const url  = window.location.href;
-            const img  = base + 'heft' + hId + '/cover.jpg';
+            const img  = base + 'heft' + hId + '/' + ((heftData && heftData.cover) || 'cover.jpg');
             const title = 'Snails Stons – Heft ' + hId + (heftData && heftData.titel ? ': ' + heftData.titel : '');
             const desc  = (heftData && heftData.teaser) ? heftData.teaser.substring(0, 150) : 'Eine CGI Comic-Serie von der Costa de Valencia. × Dragons Chain | SOUND & STEEL';
 

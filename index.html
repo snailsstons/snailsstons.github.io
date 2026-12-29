@@ -60,6 +60,16 @@
             renderGallery();
         }
 
+        // Bild nicht da? Dann die andere Endung probieren (.webp neu, .jpg alt)
+        function bildFallback(img) {
+            if (img.dataset.alt) return false;
+            img.dataset.alt = '1';
+            const alt = img.getAttribute('src').replace(/\.(webp|jpe?g)$/i, (m, e) => e.toLowerCase() === 'webp' ? '.jpg' : '.webp');
+            if (alt === img.getAttribute('src')) return false;
+            img.src = alt;
+            return true;
+        }
+
         const LEVEL_RANK = { 'bronze': 1, 'silver': 2, 'gold': 3 };
         function getMemberLevel() {
             const token = localStorage.getItem('ss_member_token');
@@ -292,7 +302,7 @@
                 media = `<div class="vid-ui"><div class="v-btn" onclick="vPlay(${id}, event)">▶</div><div class="v-btn" onclick="vMute(${id}, event)">🔇</div></div>
                          <video id="vid-${id}" class="heft-vid" loop muted playsinline><source src="heft${id}/${h.video}" type="video/mp4"></video>`;
             } else {
-                media = `<img class="heft-img" src="heft${id}/${h.cover || 'cover.jpg'}" onerror="this.src='image_9.png'">`;
+                media = `<img class="heft-img" src="heft${id}/${h.cover || 'cover.jpg'}" onerror="if(!bildFallback(this))this.src='image_9.png'">`;
             }
 
             // Hier ist der Fix: Sauberer onclick Aufruf über die openReader Funktion!

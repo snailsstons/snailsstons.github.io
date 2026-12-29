@@ -21,7 +21,8 @@ def picture(hid, name):
     if not name:
         return None
     path = f"heft{hid}/{re.sub(r'[.](mp4|mov)$', '.jpg', name, flags=re.I)}"
-    return path if os.path.isfile(path) else None
+    stamm = os.path.splitext(path)[0]
+    return next((p for p in (path, stamm + ".webp", stamm + ".jpg") if os.path.isfile(p)), None)
 
 def og_image(src, out):
     canvas = Image.new("RGB", (1200, 630), (10, 10, 10))
