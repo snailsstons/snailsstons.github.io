@@ -126,5 +126,6 @@ hefte["24"] = {
   ],
   "coverStory": "Im Hafen von Gandia: über hundert Schiffe aus Holz, das Lebenswerk eines Fischers – und eine Silhouette am Kai.",
   "members": false,
-  "demnaechst": true
+  "demnaechst": true,
+  "ab": "2026-12-31"
 };
