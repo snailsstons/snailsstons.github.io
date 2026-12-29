@@ -1,6 +1,6 @@
 hefte["20"] = {
   "titel": "Das kleine Gibraltar",
-  "released": true,
+  "released": false,
   "cover": "cover.jpg",
   "teaser": "Im Hafen von Gandia versteckt sich ein Stück England: alte Lagerhäuser, eine mysteriöse Höhle und die Legende von einem vergrabenen Schatz. Felix will unbedingt graben, Archie doziert über Kolonialgeschichte, Stella findet die viktorianische Ästhetik faszinierend – und Luna weiß längst, dass der wahre Schatz etwas ganz anderes ist. #SoundSteel #SnailsStons #Gandia #KleinGibraltar #Schatzsuche",
   "locDna": "",
