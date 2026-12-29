@@ -33,7 +33,7 @@ window.playlistMap = [
       13,
       29
     ],
-    "membersOnly": true
+    "membersOnly": false
   },
   {
     "titel": "🖇️ Experimente, Schmierheft",
