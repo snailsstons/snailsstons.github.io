@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>SnailsAdmin | v10.1 (Member & Guardian)</title>
     <link rel="manifest" href="manifest_admin.json">
     <meta name="theme-color" content="#d4af37">
@@ -59,6 +59,54 @@
         table { width: 100%; border-collapse: collapse; font-size: 0.75rem; margin-top: 10px; }
         th { text-align: left; color: var(--gold); padding: 8px; border-bottom: 1px solid #333; }
         td { padding: 8px; border-bottom: 1px solid #111; }
+
+        /* ── Daumentauglich ── */
+        .sticky-top { padding: 10px 12px 0; }
+        h1 { font-size: 1.4rem; }
+        .container { padding: 12px 10px 110px; }
+        .card { padding: 14px; }
+        input, select, textarea { font-size: 16px; min-height: 48px; }
+        input[type=checkbox] { min-height: 0; width: 22px; height: 22px; }
+        label { font-size: 0.8rem; color: #999; }
+        .btn { min-height: 50px; font-size: 0.9rem; }
+        .btn-sec { font-size: 0.85rem; }
+        .tabs { display: flex; gap: 6px; max-width: 800px; margin: 8px auto 0; }
+        .tabs button { flex: 1; min-height: 46px; background: none; border: none; border-bottom: 3px solid transparent; color: #888; font-weight: 900; font-size: 0.95rem; }
+        .tabs button.an { color: var(--gold); border-color: var(--gold); }
+        [data-tab] { display: none; }
+        body[data-ansicht=hefte] [data-tab=hefte], body[data-ansicht=inhalt] [data-tab=inhalt], body[data-ansicht=github] [data-tab=github] { display: block; }
+        #heft-wahl { display: none; max-width: 800px; margin: 8px auto; }
+        body[data-ansicht=inhalt] #heft-wahl { display: flex; gap: 8px; }
+        #heft-suche { margin-bottom: 8px; }
+        .filter { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+        .filter button, .chip { min-height: 42px; padding: 0 14px; border-radius: 21px; border: 1px solid #333; background: #111; color: #ccc; font-size: 0.85rem; font-weight: 700; }
+        .filter button.an, .chip.an { background: var(--gold); border-color: var(--gold); color: #000; }
+        .hkarte { background: #111; border: 1px solid #262626; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+        .hkopf { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+        .hkopf img { width: 56px; height: 84px; object-fit: cover; border-radius: 6px; background: #222; flex: none; }
+        .htitel { flex: 1; min-width: 0; font-size: 1rem; font-weight: 700; line-height: 1.3; }
+        .htitel small { display: block; color: var(--gold); font-size: 0.75rem; font-weight: 900; letter-spacing: 1px; }
+        .hkopf button { flex: none; width: 48px; height: 48px; border-radius: 10px; border: 1px solid #333; background: #1c1c1c; font-size: 1.2rem; }
+        .hstatus { display: flex; gap: 8px; flex-wrap: wrap; }
+        .hstatus > * { flex: 1; min-width: 140px; }
+        details.hrub { margin-top: 8px; }
+        details.hrub summary, #rubrik-verwalten summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: #bbb; font-size: 0.9rem; }
+        .chips { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
+        .warn { color: #f0a500; }
+        #rubrik-verwalten { margin-bottom: 12px; }
+        .rzeile { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-top: 1px solid #262626; padding: 10px 0; }
+        .rzeile input[type=text] { flex: 1 1 100%; }
+        .rzeile button { min-width: 48px; min-height: 44px; border-radius: 8px; border: 1px solid #333; background: #1c1c1c; color: #fff; }
+        .rzeile button:disabled { opacity: 0.3; }
+        .rzeile label { display: flex; gap: 8px; align-items: center; margin: 0; flex: 1; }
+        #rubrik-leiste { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 1500; background: #000; border-top: 2px solid var(--gold); padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
+        #rubrik-leiste.an { display: block; }
+        .seite-header { padding: 12px; min-height: 52px; }
+        #preview-list .panel-row { grid-template-columns: 1fr; padding: 10px; }
+        #preview-list .panel-row span, #preview-list .seite-header span { font-size: 0.8rem !important; }
+        #preview-list .panel-story-short { font-size: 0.8rem; white-space: normal; }
+        #preview-list select { font-size: 16px !important; min-height: 44px; padding: 4px 10px !important; }
+        #preview-list button { min-height: 46px; font-size: 1.1rem !important; }
     </style>
 </head>
 <body>
@@ -67,7 +115,12 @@
 
 <div class="sticky-top">
     <h1>SnailsAdmin</h1>
-    <div style="display:flex; gap:10px; margin-top:15px; max-width:800px; margin-left:auto; margin-right:auto;">
+    <div class="tabs">
+        <button data-ziel="hefte" onclick="zeige('hefte')">📚 Hefte</button>
+        <button data-ziel="inhalt" onclick="zeige('inhalt')">✏️ Inhalt</button>
+        <button data-ziel="github" onclick="zeige('github')">⚙️ GitHub</button>
+    </div>
+    <div id="heft-wahl">
         <select id="heft-select" onchange="loadHeft(this.value)"></select>
         <button class="btn btn-sec" style="width:auto; padding: 0 20px;">+</button>
         <button id="pwa-install-btn" class="btn btn-sec" style="width:auto; padding:0 12px; display:none;" onclick="installPWA()">📲</button>
@@ -76,14 +129,28 @@
 
 <div class="container">
     
-    <div class="card">
+    <div data-tab="hefte">
+        <input type="search" id="heft-suche" placeholder="🔍 Heft suchen (Nummer oder Titel)" oninput="renderRubriken()">
+        <div class="filter" id="heft-filter"></div>
+        <details id="rubrik-verwalten" class="card">
+            <summary>📋 Rubriken verwalten</summary>
+            <div id="rubrik-verwalten-liste"></div>
+            <button class="btn btn-sec" onclick="addRubrik()">+ Neue Rubrik</button>
+        </details>
+        <div id="rubrik-list"></div>
+    </div>
+
+    <div class="card" data-tab="inhalt">
+        <h2>Story Import</h2>
+        <div style="background: #080808; border: 2px dashed #333; padding: 20px; border-radius: 8px; text-align: center;">
+            <input type="file" id="md-file" class="hidden" accept=".md" onchange="importStoryMD(this)">
+            <button class="btn btn-sec" onclick="document.getElementById('md-file').click()">STORY DATEI WÄHLEN</button>
+            <div id="import-status" style="display:none; margin-top:10px; padding:10px; background:#0a1a00; border:1px solid var(--success); border-radius:8px; font-size:0.75rem; color:var(--success);"></div>
+        </div>
+    </div>
+
+    <div class="card" data-tab="inhalt">
         <h2>Heft Meta-Daten
-            <select id="heft-lock-btn" onchange="setHeftLevel(this.value)" style="width:auto;padding:3px 8px;font-size:0.65rem;background:#111;color:#fff;border:1px solid #444;border-radius:4px;">
-                <option value="free">🔓 Free</option>
-                <option value="bronze">🥉 Bronze</option>
-                <option value="silver">🥈 Silver</option>
-                <option value="gold">🥇 Gold</option>
-            </select>
         </h2>
         <div class="grid" style="grid-template-columns: 80px 1fr;">
             <div><label>ID</label><input type="text" id="h-id" readonly></div>
@@ -97,7 +164,7 @@
                     <option value="Schmierheft">Schmierheft</option>
                 </select>
             </div>
-            <div><label>Titel</label><input type="text" id="h-titel" oninput="updateMeta()"></div>
+            <div style="grid-column:1/-1;"><label>Titel</label><input type="text" id="h-titel" oninput="updateMeta()"></div>
         </div>
         <div style="margin-top:15px;">
             <label>Teaser & Cover Story</label>
@@ -105,30 +172,22 @@
         </div>
     </div>
 
-    <div class="card">
-        <h2>📋 Rubriken & Playlisten
-            <button class="btn-lock" style="font-size:0.5rem;" onclick="addRubrik()">+ NEU</button>
-        </h2>
-        <div id="rubrik-list"></div>
-        <button class="btn" style="margin-top:12px; background:var(--success);" onclick="pushPlaylists()">🚀 RUBRIKEN → GITHUB</button>
-        <div id="rubrik-push-status" style="display:none; margin-top:8px; padding:8px; border-radius:8px; font-size:0.75rem;"></div>
-    </div>
-
-    <div class="card">
-        <h2>Story Import</h2>
-        <div style="background: #080808; border: 2px dashed #333; padding: 20px; border-radius: 8px; text-align: center;">
-            <input type="file" id="md-file" class="hidden" accept=".md" onchange="importStoryMD(this)">
-            <button class="btn btn-sec" onclick="document.getElementById('md-file').click()">STORY DATEI WÄHLEN</button>
-            <div id="import-status" style="display:none; margin-top:10px; padding:10px; background:#0a1a00; border:1px solid var(--success); border-radius:8px; font-size:0.75rem; color:var(--success);"></div>
-        </div>
-    </div>
-
-    <div class="card">
+    <div class="card" data-tab="inhalt">
         <h2>Panel-Vorschau & Guardian Control</h2>
         <div id="preview-list"></div>
     </div>
 
-    <div class="card">
+    <div class="card" data-tab="inhalt">
+        <h2>Export & GitHub Push</h2>
+        <div style="display:flex; gap:10px; margin-bottom:10px;">
+            <button class="btn" style="flex:1;" onclick="pushHeft(currentHeftId)">🚀 HEFT → GITHUB</button>
+            <button class="btn btn-sec" style="flex:1;" onclick="exportHeft(currentHeftId)">💾 DOWNLOAD</button>
+        </div>
+        <div id="push-status" style="display:none; margin-top:10px; padding:10px; border-radius:8px; font-size:0.75rem;"></div>
+        <button class="btn btn-sec" style="margin-top:10px; background:var(--danger);" onclick="clearLocal()">🔄 NEU VON GITHUB LADEN</button>
+    </div>
+
+    <div class="card" data-tab="github">
         <h2>⚙️ GitHub Setup</h2>
         <div class="grid" style="grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:10px;">
             <div>
@@ -151,15 +210,11 @@
         <div id="gh-status" style="display:none; margin-top:10px; padding:8px; border-radius:8px; font-size:0.75rem;"></div>
     </div>
 
-    <div class="card">
-        <h2>Export & GitHub Push</h2>
-        <div style="display:flex; gap:10px; margin-bottom:10px;">
-            <button class="btn" style="flex:1;" onclick="pushHeft(currentHeftId)">🚀 HEFT → GITHUB</button>
-            <button class="btn btn-sec" style="flex:1;" onclick="exportHeft(currentHeftId)">💾 DOWNLOAD</button>
-        </div>
-        <div id="push-status" style="display:none; margin-top:10px; padding:10px; border-radius:8px; font-size:0.75rem;"></div>
-        <button class="btn btn-sec" style="margin-top:10px; background:var(--danger);" onclick="clearLocal()">🔄 NEU VON GITHUB LADEN</button>
-    </div>
+</div>
+
+<div id="rubrik-leiste">
+    <button class="btn" style="background:var(--success);color:#fff;" onclick="pushPlaylists()">🚀 Rubriken live stellen</button>
+    <div id="rubrik-push-status" style="display:none; margin-top:8px; padding:8px; border-radius:8px; font-size:0.8rem;"></div>
 </div>
 
 <script>
@@ -260,9 +315,6 @@
         document.getElementById('h-titel').value = h.titel || '';
         document.getElementById('h-teaser').value = h.teaser || '';
         document.getElementById('h-typ').value = h.typ || '';
-        
-        const heftLvl = h.members ? (h.level || 'bronze') : 'free';
-        document.getElementById('heft-lock-btn').value = heftLvl;
         
         renderPreview(id);
     }
@@ -386,7 +438,7 @@
 
             const statusEl = document.getElementById('import-status');
             statusEl.style.display = 'block';
-            statusEl.innerHTML = `✅ Heft ${id} importiert: <strong>${result.heft.titel}</strong> – ${result.heft.seiten.length} Seiten, ${result.heft.seiten.reduce((s,p)=>s+p.panels.length,0)} Panels.<br>➡️ Jetzt <strong>🚀 HEFT → GITHUB</strong> tippen.${result.heft.demnaechst ? '<br>⏳ Erscheint als „Demnächst“. Freigeben unter Rubriken &amp; Playlisten.' : ''}`;
+            statusEl.innerHTML = `✅ Heft ${id} importiert: <strong>${result.heft.titel}</strong> – ${result.heft.seiten.length} Seiten, ${result.heft.seiten.reduce((s,p)=>s+p.panels.length,0)} Panels.<br>➡️ Jetzt <strong>🚀 HEFT → GITHUB</strong> tippen.${result.heft.demnaechst ? '<br>⏳ Erscheint als „Demnächst“. Freigeben im Reiter „Hefte“.' : ''}`;
             showStatus(`Heft ${id} geladen – Push nicht vergessen!`);
         };
         reader.readAsText(file);
@@ -839,71 +891,93 @@
         localStorage.setItem('snail_playlists_dirty', '1');
     }
 
-    // Status eines Hefts wählen; bei „Demnächst“ zusätzlich das Datum
-    function statusWahl(id) {
-        const h = hefte[id];
-        const jetzt = h?.demnaechst ? 'teaser' : h?.members ? (h.level || 'bronze') : (h?.released === true ? 'free' : 'hidden');
-        const stil = 'width:auto;background:#111;border:1px solid #444;border-radius:4px;color:#fff;font-size:0.6rem;padding:2px 4px;';
-        const opts = [['hidden','🙈 Versteckt'],['teaser','⏳ Demnächst'],['free','🔓 Free'],['bronze','🥉 Bronze'],['silver','🥈 Silver'],['gold','🥇 Gold']]
-            .map(([v,t]) => `<option value="${v}" ${jetzt === v ? 'selected' : ''}>${t}</option>`).join('');
-        const datum = jetzt === 'teaser'
-            ? `<input type="date" value="${h.ab || ''}" onchange="setHeftAccess(${id}, 'teaser', this, this.value)" style="${stil}">` : '';
-        return `<select onchange="setHeftAccess(${id}, this.value, this)" style="${stil}">${opts}</select>${datum}`;
+    function zeige(name) {
+        document.body.dataset.ansicht = name;
+        document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('an', b.dataset.ziel === name));
+        try { sessionStorage.setItem('snail_ansicht', name); } catch (e) {}
+        window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    try { zeige(sessionStorage.getItem('snail_ansicht') || 'hefte'); } catch (e) { zeige('hefte'); }
+
+    function bearbeite(id) {
+        document.getElementById('heft-select').value = id;
+        loadHeft(String(id));
+        zeige('inhalt');
     }
 
-    // Hefte ohne Rubrik, damit auch sie einen Status-Schalter haben
-    function renderOhneRubrik(container) {
-        const drin = new Set(playlists.flatMap(r => r.hefte.map(String)));
-        const rest = Object.keys(hefte).filter(id => !drin.has(id)).sort((a,b) => parseInt(b)-parseInt(a));
-        if (!rest.length) return;
-        const box = document.createElement('div');
-        box.style.cssText = 'border:1px dashed #333;border-radius:8px;padding:8px;margin-top:8px;';
-        box.innerHTML = `<div style="font-size:0.65rem;color:#888;margin-bottom:6px;">Ohne Rubrik (erscheinen unter „Frisch gekrochen“)</div>
-            <div style="display:flex;flex-wrap:wrap;gap:4px;">${rest.map(id => `
-                <span style="background:#1a1a1a;border:1px solid #333;border-radius:4px;padding:2px 6px;font-size:0.6rem;color:var(--gold);display:flex;align-items:center;gap:4px;">
-                    ${id}: ${hefte[id]?.titel || '?'} ${statusWahl(id)}
-                </span>`).join('')}</div>`;
-        container.appendChild(box);
+    const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const STATUS = [['hidden','🙈 Versteckt'],['teaser','⏳ Demnächst'],['free','🔓 Free'],['bronze','🥉 Bronze'],['silver','🥈 Silver'],['gold','🥇 Gold']];
+    let heftFilter = 'alle';
+    const offeneHefte = new Set();
+
+    function statusVon(h) {
+        return h?.demnaechst ? 'teaser' : h?.members ? (h.level || 'bronze') : (h?.released === true ? 'free' : 'hidden');
+    }
+    const passt = (st, f) => f === 'alle' || st === f || (f === 'members' && ['bronze','silver','gold'].includes(st));
+
+    // Status-Wechsel ist sofort live, darum erst nachfragen
+    function statusGewaehlt(id, wert, sel) {
+        const name = STATUS.find(x => x[0] === wert)[1];
+        if (!confirm(`Heft ${id}: auf „${name}“ stellen?\n\nDas ist sofort live.`)) { renderRubriken(); return; }
+        setHeftAccess(id, wert, sel);
     }
 
+    function heftRubrik(id, rIdx) {
+        const liste = playlists[rIdx].hefte, pos = liste.indexOf(id);
+        if (pos < 0) liste.push(id); else liste.splice(pos, 1);
+        savePlaylists(); renderRubriken();
+    }
+
+    function renderLeiste() {
+        document.getElementById('rubrik-leiste').classList.toggle('an', !!localStorage.getItem('snail_playlists_dirty'));
+    }
+
+    // Heft-Übersicht (jedes Heft genau einmal) und Rubriken-Verwaltung
     function renderRubriken() {
-        const container = document.getElementById('rubrik-list');
-        if (!container) return;
-        const heftIds = Object.keys(hefte).sort((a,b) => parseInt(a)-parseInt(b));
+        const liste = document.getElementById('rubrik-list');
+        if (!liste) return;
+        const ids = Object.keys(hefte).map(Number).sort((a,b) => b - a);
 
-        container.innerHTML = playlists.map((r, rIdx) => `
-            <div style="background:#0a0a0a;border:1px solid #222;border-radius:8px;padding:10px;margin-bottom:8px;">
-                <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;">
-                    <div style="display:flex;flex-direction:column;gap:2px;">
-                        <button onclick="moveRubrik(${rIdx},-1)" style="background:none;border:none;color:#555;cursor:pointer;font-size:0.6rem;padding:0;" ${rIdx===0?'disabled':''}>▲</button>
-                        <button onclick="moveRubrik(${rIdx},1)" style="background:none;border:none;color:#555;cursor:pointer;font-size:0.6rem;padding:0;" ${rIdx===playlists.length-1?'disabled':''}>▼</button>
-                    </div>
-                    <input type="text" value="${r.titel}" onchange="renameRubrik(${rIdx}, this.value)"
-                        style="flex:1;padding:6px 8px;font-size:0.75rem;background:#111;border:1px solid #333;color:#fff;border-radius:6px;">
-                    <label style="font-size:0.55rem;color:#666;display:flex;align-items:center;gap:3px;white-space:nowrap;">
-                        <input type="checkbox" ${r.membersOnly?'checked':''} onchange="toggleMembersOnly(${rIdx}, this.checked)"> Members
-                    </label>
-                    <button onclick="deleteRubrik(${rIdx})" style="background:none;border:none;color:#444;cursor:pointer;font-size:0.9rem;">🗑</button>
+        const filter = [['alle','Alle'],['hidden','🙈 Versteckt'],['teaser','⏳ Demnächst'],['free','🔓 Frei'],['members','⭐ Members']];
+        document.getElementById('heft-filter').innerHTML = filter.map(([k,t]) =>
+            `<button class="${heftFilter === k ? 'an' : ''}" onclick="heftFilter='${k}';renderRubriken()">${t} ${ids.filter(id => passt(statusVon(hefte[id]), k)).length}</button>`).join('');
+
+        const suche = document.getElementById('heft-suche').value.trim().toLowerCase();
+        const sichtbar = ids.filter(id => passt(statusVon(hefte[id]), heftFilter)
+            && (!suche || String(id) === suche || (hefte[id].titel || '').toLowerCase().includes(suche)));
+
+        liste.innerHTML = sichtbar.map(id => {
+            const h = hefte[id], st = statusVon(h);
+            const drin = playlists.filter(r => r.hefte.includes(id)).map(r => r.titel);
+            const bild = `heft${id}/${h.cover || 'cover.jpg'}`;
+            return `
+            <div class="hkarte">
+                <div class="hkopf">
+                    <img loading="lazy" src="${esc(bild)}" alt="" onerror="if(!this.dataset.alt){this.dataset.alt=1;this.src=this.src.replace(/\.(jpg|webp)$/i,(m,e)=>e.toLowerCase()==='jpg'?'.webp':'.jpg')}else this.style.visibility='hidden'">
+                    <div class="htitel"><small>HEFT ${id}</small>${esc(h.titel || 'ohne Titel')}</div>
+                    <button onclick="bearbeite(${id})" title="Inhalt bearbeiten">✏️</button>
                 </div>
-                <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;">
-                    ${r.hefte.map((id, hIdx) => `
-                        <span style="background:#1a1a1a;border:1px solid #333;border-radius:4px;padding:2px 6px;font-size:0.6rem;color:var(--gold);display:flex;align-items:center;gap:4px;">
-                            ${id}: ${hefte[id]?.titel || '?'}
-                            ${statusWahl(id)}
-                            <button onclick="removeHeftFromRubrik(${rIdx},${hIdx})" style="background:none;border:none;color:#555;cursor:pointer;font-size:0.7rem;padding:0;">✕</button>
-                        </span>`).join('')}
+                <div class="hstatus">
+                    <select onchange="statusGewaehlt(${id}, this.value, this)">${STATUS.map(([v,t]) => `<option value="${v}" ${st === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
+                    ${st === 'teaser' ? `<input type="date" value="${esc(h.ab)}" onchange="setHeftAccess(${id}, 'teaser', this, this.value)">` : ''}
                 </div>
-                <div style="display:flex;gap:6px;">
-                    <select id="rubrik-heft-add-${rIdx}" style="flex:1;padding:4px;font-size:0.65rem;background:#111;border:1px solid #333;color:#fff;border-radius:6px;">
-                        <option value="">Heft hinzufügen...</option>
-                        ${heftIds.filter(id => !r.hefte.includes(parseInt(id))).map(id =>
-                            `<option value="${id}">Heft ${id}: ${hefte[id]?.titel || '?'}</option>`
-                        ).join('')}
-                    </select>
-                    <button onclick="addHeftToRubrik(${rIdx})" class="btn btn-sec" style="width:auto;padding:4px 10px;font-size:0.65rem;">+</button>
-                </div>
+                <details class="hrub" ${offeneHefte.has(id) ? 'open' : ''} ontoggle="this.open ? offeneHefte.add(${id}) : offeneHefte.delete(${id})">
+                    <summary class="${drin.length > 1 ? 'warn' : ''}">📁 ${drin.length ? esc(drin.join(' + ')) : 'Ohne Rubrik (Frisch gekrochen)'}${drin.length > 1 ? ' ⚠️ doppelt' : ''} ▾</summary>
+                    <div class="chips">${playlists.map((r, i) =>
+                        `<button class="chip ${r.hefte.includes(id) ? 'an' : ''}" onclick="heftRubrik(${id}, ${i})">${r.hefte.includes(id) ? '✓ ' : ''}${esc(r.titel)}</button>`).join('')}</div>
+                </details>
+            </div>`;
+        }).join('') || '<p style="color:#888;text-align:center;">Kein Heft gefunden.</p>';
+
+        document.getElementById('rubrik-verwalten-liste').innerHTML = playlists.map((r, i) => `
+            <div class="rzeile">
+                <input type="text" value="${esc(r.titel)}" onchange="renameRubrik(${i}, this.value)">
+                <label><input type="checkbox" ${r.membersOnly ? 'checked' : ''} onchange="toggleMembersOnly(${i}, this.checked)"> Members · ${r.hefte.length} Hefte</label>
+                <button onclick="moveRubrik(${i},-1)" ${i === 0 ? 'disabled' : ''}>▲</button>
+                <button onclick="moveRubrik(${i},1)" ${i === playlists.length - 1 ? 'disabled' : ''}>▼</button>
+                <button onclick="deleteRubrik(${i})">🗑</button>
             </div>`).join('');
-        renderOhneRubrik(container);
+        renderLeiste();
     }
 
     function addRubrik() {
@@ -913,7 +987,7 @@
 
     function renameRubrik(idx, val) {
         playlists[idx].titel = val;
-        savePlaylists();
+        savePlaylists(); renderRubriken();
     }
 
     function deleteRubrik(idx) {
@@ -931,22 +1005,7 @@
 
     function toggleMembersOnly(idx, val) {
         playlists[idx].membersOnly = val;
-        savePlaylists();
-    }
-
-    function addHeftToRubrik(idx) {
-        const sel = document.getElementById(`rubrik-heft-add-${idx}`);
-        const id = parseInt(sel.value);
-        if (!id && id !== 0) return;
-        if (!playlists[idx].hefte.includes(id)) {
-            playlists[idx].hefte.push(id);
-            savePlaylists(); renderRubriken();
-        }
-    }
-
-    function removeHeftFromRubrik(rIdx, hIdx) {
-        playlists[rIdx].hefte.splice(hIdx, 1);
-        savePlaylists(); renderRubriken();
+        savePlaylists(); renderLeiste();
     }
 
     // Level eines Hefts (Free/Bronze/Silver/Gold) setzen und sofort pushen.
@@ -996,6 +1055,7 @@
         const ok = await ghPushFile('playlists.js', content, 'Admin: Update playlists.js');
         if (ok) {
             localStorage.removeItem('snail_playlists_dirty');
+            setTimeout(() => { el.style.display = 'none'; renderLeiste(); }, 1500);
             el.style.color = 'var(--success)'; el.style.border = '1px solid var(--success)';
             el.textContent = '✅ playlists.js → GitHub ✓';
             showStatus('Rubriken gespeichert!');
