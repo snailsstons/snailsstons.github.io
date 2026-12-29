@@ -1,7 +1,7 @@
 hefte["24"] = {
   "titel": "Die Flotte des Polit",
   "teaser": "Im Hafen von Gandia: über hundert Schiffe aus Holz, das Lebenswerk eines Fischers – und eine Silhouette am Kai.",
-  "released": true,
+  "released": false,
   "cover": "cover.webp",
   "seiten": [
     {
@@ -125,5 +125,6 @@ hefte["24"] = {
     }
   ],
   "coverStory": "Im Hafen von Gandia: über hundert Schiffe aus Holz, das Lebenswerk eines Fischers – und eine Silhouette am Kai.",
-  "members": false
+  "members": false,
+  "demnaechst": true
 };
