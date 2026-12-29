@@ -1,6 +1,6 @@
 hefte["18"] = {
   "titel": "Heft 18 – Skate or Die",
-  "released": true,
+  "released": false,
   "cover": "cover.jpg",
   "teaser": "Riesige Betonwellen, donnernde Rollen – und vier Schnecken, die den Skatepark von Beniopa unsicher machen. Felix will unbedingt fahren, Archie entdeckt eine Burg, Stella die Ästhetik der Bewegung – und Luna die Stille über der Stadt. Ein Heft voller Geschwindigkeit, Chaos und der Frage: Wer kontrolliert hier wen? #SoundSteel #SnailsStons #Beniopa #SkatePark #Chaos",
   "locDna": "",
