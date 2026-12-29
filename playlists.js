@@ -22,7 +22,6 @@ window.playlistMap = [
       13,
       6,
       3,
-      0,
       1
     ],
     "membersOnly": false
@@ -48,7 +47,8 @@ window.playlistMap = [
   {
     "titel": "⭐ Members Only",
     "hefte": [
-      28
+      28,
+      0
     ],
     "membersOnly": false
   }
