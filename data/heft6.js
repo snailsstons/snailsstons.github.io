@@ -1,7 +1,7 @@
 hefte["6"] = {
   "titel": "Heft 6",
   "cover": "cover.jpg",
-  "released": true,
+  "released": false,
   "locDna": "",
   "teaser": "Schnecken on Tour: Culleras Burg, ein Kreuzweg mit 14 Pausen und ein Museum voller alter Pfeile. Felix will alles anfassen, Stella vermisst Fahrstuhl, Archie wird historisch – und Luna findet Stille zwischen Gold und Grabungen. Nächster Halt: Tavernes (zu Fuß, natürlich).",
   "coverStory": "Schnecken on Tour: Culleras Burg, ein Kreuzweg mit 14 Pausen und ein Museum voller alter Pfeile. Felix will alles anfassen, Stella vermisst Fahrstuhl, Archie wird historisch – und Luna findet Stille zwischen Gold und Grabungen. Nächster Halt: Tavernes (zu Fuß, natürlich).",
