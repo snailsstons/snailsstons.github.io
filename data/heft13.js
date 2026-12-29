@@ -161,6 +161,6 @@ hefte["13"] = {
       ]
     }
   ],
-  "members": true,
-  "level": "gold"
+  "members": false,
+  "demnaechst": true
 };
