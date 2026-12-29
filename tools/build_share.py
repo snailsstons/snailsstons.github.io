@@ -75,3 +75,14 @@ for hid, h in hefte.items():
             src = next((p for p in (picture(hid, x.get("bild")) for x in seite.get("panels", []) if not locked(x)) if p), None)
         og_image(src or cover, f"share/{hid}-{n}.jpg")
         page(f"{hid}-{n}", f"{title} · Seite {n}", desc, f"../comic-reader.html?heft={hid}&seite={n}")
+
+# Fingerabdrücke aller Heftbilder für den Bild-Cache (sw.js)
+import hashlib
+bilder = {}
+for p in sorted(glob.glob("heft*/*")):
+    if re.search(r"[.](jpe?g|png|webp|gif)$", p, re.I):
+        with open(p, "rb") as f:
+            bilder[p.replace(os.sep, "/")] = hashlib.sha1(f.read()).hexdigest()[:10]
+with open("share/bilder.json", "w", encoding="utf-8") as f:
+    json.dump(bilder, f, indent=0)
+print(len(bilder), "Bilder in share/bilder.json")
