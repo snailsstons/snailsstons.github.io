@@ -124,5 +124,7 @@ hefte["24"] = {
       ]
     }
   ],
-  "coverStory": "Im Hafen von Gandia: über hundert Schiffe aus Holz, das Lebenswerk eines Fischers – und eine Silhouette am Kai."
+  "coverStory": "Im Hafen von Gandia: über hundert Schiffe aus Holz, das Lebenswerk eines Fischers – und eine Silhouette am Kai.",
+  "members": true,
+  "level": "bronze"
 };
