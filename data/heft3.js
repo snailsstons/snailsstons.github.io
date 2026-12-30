@@ -1,7 +1,7 @@
 hefte["3"] = {
   "titel": "Ankunft in Gandia",
   "teaser": "Endlich Gandia! Strand, Hafen, Markthalle und die Gassen der Borgia. Felix will alles sehen, Stella sucht das perfekte Licht, Archie doziert – und Luna schaut weiter als alle.",
-  "released": true,
+  "released": false,
   "cover": "cover.webp",
   "seiten": [
     {
@@ -176,5 +176,6 @@ hefte["3"] = {
     }
   ],
   "coverStory": "Endlich Gandia! Strand, Hafen, Markthalle und die Gassen der Borgia. Felix will alles sehen, Stella sucht das perfekte Licht, Archie doziert – und Luna schaut weiter als alle.",
-  "members": false
+  "members": false,
+  "demnaechst": true
 };
