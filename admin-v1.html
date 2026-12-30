@@ -93,7 +93,8 @@
         details.hrub summary, #rubrik-verwalten summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: #bbb; font-size: 0.9rem; }
         .chips { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
         .warn { color: #f0a500; }
-        #rubrik-verwalten { margin-bottom: 12px; }
+        #rubrik-verwalten { margin-bottom: 12px; border: 2px solid var(--gold); }
+        #rubrik-verwalten > summary { color: var(--gold); font-weight: 900; font-size: 1rem; }
         .rzeile { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-top: 1px solid #262626; padding: 10px 0; }
         .rzeile input[type=text] { flex: 1 1 100%; }
         .rzeile button { min-width: 48px; min-height: 44px; border-radius: 8px; border: 1px solid #333; background: #1c1c1c; color: #fff; }
@@ -133,7 +134,7 @@
         <input type="search" id="heft-suche" placeholder="🔍 Heft suchen (Nummer oder Titel)" oninput="renderRubriken()">
         <div class="filter" id="heft-filter"></div>
         <details id="rubrik-verwalten" class="card">
-            <summary>📋 Rubriken verwalten</summary>
+            <summary>➕ Rubriken neu anlegen &amp; umbenennen ▾</summary>
             <div id="rubrik-verwalten-liste"></div>
             <button class="btn btn-sec" onclick="addRubrik()">+ Neue Rubrik</button>
         </details>
@@ -932,6 +933,13 @@
         savePlaylists(); renderRubriken();
     }
 
+    function neueRubrikFuer(id) {
+        const name = (prompt('Name der neuen Rubrik:') || '').trim();
+        if (!name) return;
+        playlists.push({ titel: name, hefte: [id] });
+        savePlaylists(); renderRubriken();
+    }
+
     function renderLeiste() {
         document.getElementById('rubrik-leiste').classList.toggle('an', !!localStorage.getItem('snail_playlists_dirty'));
     }
@@ -968,7 +976,7 @@
                 <details class="hrub" ${offeneHefte.has(id) ? 'open' : ''} ontoggle="this.open ? offeneHefte.add(${id}) : offeneHefte.delete(${id})">
                     <summary class="${drin.length > 1 ? 'warn' : ''}">📁 ${drin.length ? esc(drin.join(' + ')) : 'Ohne Rubrik (Frisch gekrochen)'}${drin.length > 1 ? ' ⚠️ doppelt' : ''} ▾</summary>
                     <div class="chips">${playlists.map((r, i) =>
-                        `<button class="chip ${r.hefte.includes(id) ? 'an' : ''}" onclick="heftRubrik(${id}, ${i})">${r.hefte.includes(id) ? '✓ ' : ''}${esc(r.titel)}</button>`).join('')}</div>
+                        `<button class="chip ${r.hefte.includes(id) ? 'an' : ''}" onclick="heftRubrik(${id}, ${i})">${r.hefte.includes(id) ? '✓ ' : ''}${esc(r.titel)}</button>`).join('')}<button class="chip" onclick="neueRubrikFuer(${id})">➕ Neue Rubrik</button></div>
                 </details>
             </div>`;
         }).join('') || '<p style="color:#888;text-align:center;">Kein Heft gefunden.</p>';
