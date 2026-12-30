@@ -1,6 +1,6 @@
 hefte["0"] = {
   "titel": "Videos",
-  "released": false,
+  "released": true,
   "cover": "cover.jpg",
   "video": "",
   "teaser": "Ehemalige YouTube Videos",
@@ -62,6 +62,7 @@ hefte["0"] = {
       ]
     }
   ],
-  "members": false,
-  "typ": "Videos"
+  "members": true,
+  "typ": "Videos",
+  "level": "gold"
 };
