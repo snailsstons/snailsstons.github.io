@@ -161,7 +161,5 @@ hefte["7"] = {
       ]
     }
   ],
-  "members": false,
-  "demnaechst": true,
-  "ab": "2027-01-30"
+  "members": false
 };
