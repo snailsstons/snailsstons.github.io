@@ -127,5 +127,5 @@ hefte["2"] = {
   "coverStory": "Zeit für Vorstellungen: vier Schnecken brechen die vierte Wand. Und wer ist die Silhouette im Hintergrund?",
   "members": false,
   "demnaechst": true,
-  "ab": "2026-12-31"
+  "ab": "2027-01-01"
 };
