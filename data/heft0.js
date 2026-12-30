@@ -63,6 +63,6 @@ hefte["0"] = {
     }
   ],
   "members": true,
-  "typ": "Videos",
+  "typ": "",
   "level": "gold"
 };
