@@ -177,5 +177,6 @@ hefte["3"] = {
   ],
   "coverStory": "Endlich Gandia! Strand, Hafen, Markthalle und die Gassen der Borgia. Felix will alles sehen, Stella sucht das perfekte Licht, Archie doziert – und Luna schaut weiter als alle.",
   "demnaechst": true,
-  "members": false
+  "members": false,
+  "ab": "2027-01-02"
 };
