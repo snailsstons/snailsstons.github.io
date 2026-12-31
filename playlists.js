@@ -44,6 +44,10 @@ window.playlistMap = [
     "membersOnly": false
   },
   {
+    "titel": "Dragons Chain Gallerie",
+    "hefte": []
+  },
+  {
     "titel": "⭐ Members Only",
     "hefte": [
       28,
@@ -51,9 +55,5 @@ window.playlistMap = [
       26
     ],
     "membersOnly": false
-  },
-  {
-    "titel": "Dragons Chain Gallerie",
-    "hefte": []
   }
 ];
