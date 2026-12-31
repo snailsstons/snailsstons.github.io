@@ -29,7 +29,7 @@ window.playlistMap = [
     ]
   },
   {
-    "titel": "Shorts",
+    "titel": "Shorts (Hefte)",
     "hefte": [
       15,
       25,
