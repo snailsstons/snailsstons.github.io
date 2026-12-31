@@ -1,7 +1,7 @@
 hefte["4"] = {
   "titel": "Valencia fällt aus",
   "teaser": "Felix plant den ultimativen Valencia-Trip, doch sonntags fährt kein Bus. Luna führt alle ins Blumenfeld. Umwege sind die besten Abenteuer. 🐌🌼",
-  "released": true,
+  "released": false,
   "cover": "cover.webp",
   "seiten": [
     {
@@ -125,6 +125,6 @@ hefte["4"] = {
     }
   ],
   "coverStory": "Felix plant den ultimativen Valencia-Trip, doch sonntags fährt kein Bus. Luna führt alle ins Blumenfeld. Umwege sind die besten Abenteuer. 🐌🌼",
-  "members": true,
-  "level": "gold"
+  "members": false,
+  "demnaechst": true
 };
