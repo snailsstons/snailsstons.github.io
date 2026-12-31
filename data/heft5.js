@@ -1,7 +1,7 @@
 hefte["5"] = {
   "titel": "Der Weg",
   "teaser": "Von den Reisfeldern zur Burg: Luna bringt die Lagune zum Leuchten und findet den Weg. Meistens nicht den naheliegenden. 🐌✨",
-  "released": false,
+  "released": true,
   "cover": "cover.webp",
   "seiten": [
     {
@@ -176,5 +176,6 @@ hefte["5"] = {
     }
   ],
   "coverStory": "Von den Reisfeldern zur Burg: Luna bringt die Lagune zum Leuchten und findet den Weg. Meistens nicht den naheliegenden. 🐌✨",
-  "demnaechst": true
+  "members": true,
+  "level": "gold"
 };
