@@ -125,5 +125,6 @@ hefte["4"] = {
     }
   ],
   "coverStory": "Felix plant den ultimativen Valencia-Trip, doch sonntags fährt kein Bus. Luna führt alle ins Blumenfeld. Umwege sind die besten Abenteuer. 🐌🌼",
-  "members": false
+  "members": true,
+  "level": "gold"
 };
