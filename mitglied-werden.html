@@ -510,13 +510,50 @@ body::after {
     </table>
 </div>
 
+<section id="anfrage" style="position:relative;z-index:1;max-width:420px;margin:30px auto;padding:22px;border:1px solid #2a2a2a;border-radius:16px;background:#0e0e0e;">
+    <h2 style="font-family:'Playfair Display',serif;color:var(--gold);font-size:1.2rem;margin-bottom:6px;">🐌 Zugang anfordern</h2>
+    <p style="font-size:0.8rem;color:#999;line-height:1.5;margin-bottom:14px;">Erst auf Patreon beitreten, dann hier eintragen. Dein Token kommt per E-Mail.</p>
+    <form id="anfrage-form">
+        <input id="an-name" required maxlength="60" placeholder="Name" autocomplete="name">
+        <input id="an-email" type="email" required maxlength="120" placeholder="E-Mail (am besten die von Patreon)" autocomplete="email">
+        <select id="an-level"><option value="silver">🥈 Silver</option><option value="gold">🥇 Gold</option><option value="bronze">🥉 Bronze</option></select>
+        <textarea id="an-notiz" maxlength="300" rows="3" placeholder="Nachricht (optional)"></textarea>
+        <input id="an-web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;">
+        <label style="display:flex;gap:10px;font-size:0.75rem;color:#999;line-height:1.5;margin:4px 0 14px;">
+            <input id="an-ok" type="checkbox" required style="width:20px;height:20px;flex:none;margin:0;">
+            <span>Meine Angaben dürfen für meinen Zugang gespeichert werden. <a href="datenschutz.html" style="color:var(--gold);">Datenschutz</a></span>
+        </label>
+        <button id="an-btn" type="submit" class="btn-cta btn-gold" style="width:100%;border:0;cursor:pointer;">ANFRAGE SENDEN</button>
+        <div id="an-status" style="display:none;margin-top:12px;font-size:0.8rem;text-align:center;"></div>
+    </form>
+</section>
+<style>#anfrage-form input:not([type=checkbox]),#anfrage-form select,#anfrage-form textarea{width:100%;margin-bottom:10px;padding:12px;background:#000;border:1px solid #333;border-radius:10px;color:#fff;font:16px Inter,sans-serif;}</style>
+
 <p class="footer-note">
-    Dein Token kommt nach dem Patreon-Beitritt per Nachricht.<br>
+    Dein Token kommt nach der Freischaltung per E-Mail.<br>
     Fragen? <a href="mailto:snailsstons@gmail.com">snailsstons@gmail.com</a><br><br>
     Kein Vertrag. Jederzeit kündbar.
 </p>
 
 <script>
+document.getElementById('anfrage-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const v = id => document.getElementById(id).value.trim();
+    const btn = document.getElementById('an-btn'), st = document.getElementById('an-status');
+    const zeig = (t, f) => { st.style.display = 'block'; st.style.color = f; st.textContent = t; };
+    btn.disabled = true;
+    try {
+        const r = await fetch('https://snails-auth.dragonschain.workers.dev/register', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: v('an-name'), email: v('an-email'), level: v('an-level'), notiz: v('an-notiz'), website: v('an-web'), einwilligung: document.getElementById('an-ok').checked })
+        });
+        if (!r.ok) throw new Error(r.status);
+        e.target.reset();
+        zeig('✅ Angekommen! Dein Token kommt per E-Mail.', '#7ccf7c');
+    } catch (err) { zeig('❌ Hat nicht geklappt. Schreib an snailsstons@gmail.com', '#ff7b7b'); }
+    btn.disabled = false;
+});
+
 let isAnnual = false;
 
 function toggleBilling() {

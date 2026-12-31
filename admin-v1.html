@@ -74,7 +74,8 @@
         .tabs button { flex: 1; min-height: 46px; background: none; border: none; border-bottom: 3px solid transparent; color: #888; font-weight: 900; font-size: 0.95rem; }
         .tabs button.an { color: var(--gold); border-color: var(--gold); }
         [data-tab] { display: none; }
-        body[data-ansicht=hefte] [data-tab=hefte], body[data-ansicht=inhalt] [data-tab=inhalt], body[data-ansicht=github] [data-tab=github] { display: block; }
+        body[data-ansicht=member] #heft-wahl { display: none; }
+        body[data-ansicht=hefte] [data-tab=hefte], body[data-ansicht=inhalt] [data-tab=inhalt], body[data-ansicht=github] [data-tab=github], body[data-ansicht=member] [data-tab=member] { display: block; }
         #heft-wahl { display: none; max-width: 800px; margin: 8px auto; }
         body[data-ansicht=inhalt] #heft-wahl { display: flex; gap: 8px; }
         #heft-suche { margin-bottom: 8px; }
@@ -119,6 +120,7 @@
     <div class="tabs">
         <button data-ziel="hefte" onclick="zeige('hefte')">📚 Hefte</button>
         <button data-ziel="inhalt" onclick="zeige('inhalt')">✏️ Inhalt</button>
+        <button data-ziel="member" onclick="zeige('member'); ladeMember()">⭐ Member</button>
         <button data-ziel="github" onclick="zeige('github')">⚙️ GitHub</button>
     </div>
     <div id="heft-wahl">
@@ -186,6 +188,33 @@
         </div>
         <div id="push-status" style="display:none; margin-top:10px; padding:10px; border-radius:8px; font-size:0.75rem;"></div>
         <button class="btn btn-sec" style="margin-top:10px; background:var(--danger);" onclick="clearLocal()">🔄 NEU VON GITHUB LADEN</button>
+    </div>
+
+    <div data-tab="member">
+        <div class="card">
+            <label>Admin-Key des Workers</label>
+            <input type="password" id="m-key" autocomplete="off">
+            <button class="btn btn-sec" style="margin-top:10px;" onclick="ladeMember()">🔄 LADEN</button>
+            <div id="m-status" style="margin-top:8px;font-size:0.85rem;"></div>
+        </div>
+        <div class="card" id="m-mail" style="display:none;">
+            <h2>Token-Mail (Token nur jetzt sichtbar)</h2>
+            <textarea id="m-text" rows="9" style="width:100%;"></textarea>
+            <div style="display:flex;gap:10px;margin-top:10px;">
+                <a id="m-mailto" class="btn" style="flex:1;text-align:center;text-decoration:none;line-height:50px;padding-top:0;padding-bottom:0;">✉️ MAIL ÖFFNEN</a>
+                <button class="btn btn-sec" style="flex:1;" onclick="navigator.clipboard.writeText(document.getElementById('m-text').value)">📋 KOPIEREN</button>
+            </div>
+        </div>
+        <div id="m-anfragen"></div>
+        <div id="m-liste"></div>
+        <div class="card">
+            <h2>Member von Hand anlegen</h2>
+            <input type="text" id="m-name" placeholder="Name" style="margin-bottom:8px;">
+            <input type="email" id="m-email" placeholder="E-Mail" style="margin-bottom:8px;">
+            <select id="m-level" style="margin-bottom:8px;"><option value="silver">Silver</option><option value="gold">Gold</option><option value="bronze">Bronze</option></select>
+            <select id="m-dauer" style="margin-bottom:8px;"><option value="1">1 Monat</option><option value="3">3 Monate</option><option value="12">12 Monate</option></select>
+            <button class="btn" onclick="neuerMember()">🔑 ANLEGEN</button>
+        </div>
     </div>
 
     <div class="card" data-tab="github">
@@ -1076,6 +1105,106 @@
             el.textContent = document.getElementById('push-status').textContent || '❌ Push fehlgeschlagen.';
         }
     }
+
+    // ── Member-Verwaltung ──
+    const AUTH = 'https://snails-auth.dragonschain.workers.dev';
+    let mDaten = { members: [], requests: [] };
+    const mMeld = (t, f) => { const el = document.getElementById('m-status'); el.textContent = t; el.style.color = f || '#999'; };
+    async function mApi(pfad, daten) {
+        const feld = document.getElementById('m-key');
+        const key = feld.value.trim() || localStorage.getItem('ss_admin_key') || '';
+        if (!key) { mMeld('Bitte Admin-Key eingeben.', 'var(--danger)'); return null; }
+        try {
+            const r = await fetch(AUTH + pfad, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Key': key }, body: JSON.stringify(daten || {}) });
+            if (r.status === 403) { localStorage.removeItem('ss_admin_key'); mMeld('❌ Admin-Key falsch.', 'var(--danger)'); return null; }
+            if (!r.ok) throw new Error(r.status);
+            localStorage.setItem('ss_admin_key', key); feld.value = '';
+            feld.placeholder = 'gespeichert';
+            return await r.json();
+        } catch (e) { mMeld('❌ Fehler: ' + e.message, 'var(--danger)'); return null; }
+    }
+    async function ladeMember() {
+        if (!localStorage.getItem('ss_admin_key') && !document.getElementById('m-key').value) return;
+        const d = await mApi('/admin/list');
+        if (!d) return;
+        mDaten = d;
+        const heute = new Date().toISOString().slice(0, 10);
+        const de = s => String(s || '').split('-').reverse().join('.');
+        const opt = l => ['bronze','silver','gold'].map(x => `<option value="${x}" ${x === l ? 'selected' : ''}>${x}</option>`).join('');
+        document.getElementById('m-anfragen').innerHTML = d.requests.map((a, i) => `<div class="card" style="border-color:var(--gold);">
+            <b>📥 ${esc(a.name)}</b><br><span style="font-size:0.85rem;">${esc(a.email)} · ${de(a.datum)}</span>
+            ${a.notiz ? `<p style="font-size:0.85rem;color:#aaa;">${esc(a.notiz)}</p>` : ''}
+            <select id="a-level-${i}" style="margin:8px 0;">${opt(a.level)}</select>
+            <select id="a-dauer-${i}" style="margin-bottom:8px;"><option value="1">1 Monat</option><option value="3">3 Monate</option><option value="12">12 Monate</option></select>
+            <div style="display:flex;gap:10px;"><button class="btn" style="flex:1;" onclick="freischalten(${i})">✅ FREISCHALTEN</button>
+            <button class="btn btn-sec" style="flex:1;" onclick="ablehnen(${i})">🗑 ABLEHNEN</button></div></div>`).join('');
+        document.getElementById('m-liste').innerHTML = d.members.map((m, i) => `<div class="card" style="${m.bis < heute ? 'opacity:.65;' : ''}">
+            <b>${esc(m.name || 'Ohne Namen (' + m.hash.slice(0, 6) + ')')}</b>${m.bis < heute ? ' · ⌛ abgelaufen' : ''}<br>
+            <span style="font-size:0.85rem;">${esc(m.email || '')} · bis ${de(m.bis)}</span>
+            <select style="margin:8px 0;" onchange="mAendern(${i}, {level: this.value})">${opt(m.level)}</select>
+            <div style="display:flex;gap:6px;">${[1,3,12].map(n => `<button class="btn btn-sec" style="flex:1;" onclick="verlaengern(${i},${n})">+${n} Mon.</button>`).join('')}</div>
+            <div style="display:flex;gap:6px;margin-top:6px;"><button class="btn btn-sec" style="flex:1;" onclick="neuToken(${i})">🔑 Neuer Token</button>
+            <button class="btn btn-sec" style="flex:1;background:var(--danger);" onclick="loeschen(${i})">🗑 Löschen</button></div></div>`).join('');
+        mMeld(`${d.requests.length} Anfragen · ${d.members.length} Member`, 'var(--success)');
+    }
+    function plusMonate(ab, n) { const d = new Date(ab + 'T12:00:00Z'); d.setUTCMonth(d.getUTCMonth() + Number(n)); return d.toISOString().slice(0, 10); }
+    async function mToken(name) {
+        const z = 'abcdefghjkmnpqrstuvwxyz23456789';
+        const rand = [...crypto.getRandomValues(new Uint32Array(10))].map(x => z[x % z.length]).join('');
+        const token = ((name || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 4) || 'snail') + '-' + rand;
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
+        return { token, hash: [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('') };
+    }
+    function tokenMail(name, email, token, level, bis) {
+        const t = `Hallo ${name || ''},\n\ndanke für deine Unterstützung! 🐌\n\nDein Token: ${token}\nLevel: ${level}\nGültig bis: ${bis.split('-').reverse().join('.')}\n\nHier einloggen: https://snailsstons.github.io/members.html\n\nViel Spaß mit den Schnecken!`;
+        document.getElementById('m-text').value = t;
+        document.getElementById('m-mailto').href = `mailto:${encodeURIComponent(email || '')}?subject=${encodeURIComponent('Dein SnailsStons Zugang')}&body=${encodeURIComponent(t)}`;
+        const box = document.getElementById('m-mail'); box.style.display = 'block'; box.scrollIntoView({ block: 'center' });
+    }
+    async function anlegen(name, email, level, dauer) {
+        const { token, hash } = await mToken(name);
+        const von = new Date().toISOString().slice(0, 10), bis = plusMonate(von, dauer);
+        if (!await mApi('/admin/add', { hash, von, bis, level, name, email })) return false;
+        await ladeMember();
+        tokenMail(name, email, token, level, bis);
+        return true;
+    }
+    function freischalten(i) {
+        const a = mDaten.requests[i];
+        anlegen(a.name, a.email, document.getElementById('a-level-' + i).value, document.getElementById('a-dauer-' + i).value);
+    }
+    async function neuerMember() {
+        const f = id => document.getElementById(id);
+        if (!f('m-name').value.trim()) return mMeld('Name fehlt.', 'var(--danger)');
+        if (await anlegen(f('m-name').value.trim(), f('m-email').value.trim(), f('m-level').value, f('m-dauer').value)) { f('m-name').value = ''; f('m-email').value = ''; }
+    }
+    async function ablehnen(i) {
+        if (!confirm('Anfrage löschen?')) return;
+        if (await mApi('/admin/reject', { email: mDaten.requests[i].email })) ladeMember();
+    }
+    async function mAendern(i, neu) {
+        const m = mDaten.members[i];
+        const ok = await mApi('/admin/update', { hash: m.hash, bis: m.bis, level: m.level, ...neu });
+        if (ok) await ladeMember();
+        return ok;
+    }
+    function verlaengern(i, n) {
+        const heute = new Date().toISOString().slice(0, 10), m = mDaten.members[i];
+        const bis = plusMonate(m.bis > heute ? m.bis : heute, n);
+        if (confirm(`Verlängern bis ${bis.split('-').reverse().join('.')}?`)) mAendern(i, { bis });
+    }
+    async function neuToken(i) {
+        const m = mDaten.members[i];
+        if (!confirm('Neuen Token erzeugen? Der alte geht dann nicht mehr.')) return;
+        const { token, hash } = await mToken(m.name);
+        if (await mAendern(i, { neuHash: hash })) tokenMail(m.name, m.email, token, m.level, m.bis);
+    }
+    async function loeschen(i) {
+        const m = mDaten.members[i];
+        if (!confirm(`${m.name || 'Member'} endgültig löschen?`)) return;
+        if (await mApi('/admin/delete', { hash: m.hash })) ladeMember();
+    }
+    try { if (document.body.dataset.ansicht === 'member') ladeMember(); } catch (e) {}
 
     window.onload = init;
 </script>
