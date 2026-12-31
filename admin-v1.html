@@ -75,6 +75,7 @@
         .tabs button.an { color: var(--gold); border-color: var(--gold); }
         [data-tab] { display: none; }
         body[data-ansicht=member] #heft-wahl { display: none; }
+        body[data-ansicht=shorts] [data-tab=shorts] { display: block; }
         body[data-ansicht=hefte] [data-tab=hefte], body[data-ansicht=inhalt] [data-tab=inhalt], body[data-ansicht=github] [data-tab=github], body[data-ansicht=member] [data-tab=member] { display: block; }
         #heft-wahl { display: none; max-width: 800px; margin: 8px auto; }
         body[data-ansicht=inhalt] #heft-wahl { display: flex; gap: 8px; }
@@ -120,6 +121,7 @@
     <div class="tabs">
         <button data-ziel="hefte" onclick="zeige('hefte')">📚 Hefte</button>
         <button data-ziel="inhalt" onclick="zeige('inhalt')">✏️ Inhalt</button>
+        <button data-ziel="shorts" onclick="zeige('shorts'); ladeShorts()">🎬 Shorts</button>
         <button data-ziel="member" onclick="zeige('member'); ladeMember()">⭐ Member</button>
         <button data-ziel="github" onclick="zeige('github')">⚙️ GitHub</button>
     </div>
@@ -188,6 +190,24 @@
         </div>
         <div id="push-status" style="display:none; margin-top:10px; padding:10px; border-radius:8px; font-size:0.75rem;"></div>
         <button class="btn btn-sec" style="margin-top:10px; background:var(--danger);" onclick="clearLocal()">🔄 NEU VON GITHUB LADEN</button>
+    </div>
+
+    <div data-tab="shorts">
+        <div class="card">
+            <label>Heft</label>
+            <select id="s-heft" onchange="shortSeiten()"></select>
+            <label>Seite (Ziel von „Zum Heft“)</label>
+            <select id="s-seite" onchange="shortVorschau()"></select>
+            <img id="s-vorschau" alt="" style="max-width:140px;border-radius:8px;display:block;margin:8px 0;">
+            <label>Eigener Clip oder Bild (leer = Bild der Seite)</label>
+            <input type="file" id="s-datei" accept="image/*,video/mp4,video/webm">
+            <label>Eine Zeile Text</label>
+            <input type="text" id="s-text" maxlength="120">
+            <label style="display:flex;gap:8px;align-items:center;margin:10px 0;"><input type="checkbox" id="s-fuellen" style="width:auto;"> Bildschirm füllen (für Highlights ohne Sprechblasen)</label>
+            <button class="btn" id="s-knopf" onclick="neuerShort()">🎬 SHORT VERÖFFENTLICHEN</button>
+            <div id="s-status" style="margin-top:8px;font-size:0.85rem;"></div>
+        </div>
+        <div id="s-liste"></div>
     </div>
 
     <div data-tab="member">
@@ -1104,6 +1124,129 @@
             el.style.color = 'var(--danger)'; el.style.border = '1px solid var(--danger)';
             el.textContent = document.getElementById('push-status').textContent || '❌ Push fehlgeschlagen.';
         }
+    }
+
+    // ── Shorts ──
+    // Jede Änderung liest shorts.js frisch von GitHub und schreibt sie sofort zurück
+    let shortsListe = [];
+    const sMeld = (t, f) => { const el = document.getElementById('s-status'); el.textContent = t; el.style.color = f || '#999'; };
+
+    async function shortsHolen() {
+        const { repo, branch, token } = getGHConfig();
+        if (!repo || !token) throw new Error('Zuerst unter ⚙️ GitHub Repo und Token speichern.');
+        const r = await fetch(`https://api.github.com/repos/${repo}/contents/shorts.js?ref=${branch}`, {
+            cache: 'no-store', headers: { Authorization: `token ${token}`, Accept: 'application/vnd.github.raw+json' }
+        });
+        if (r.status === 404) return [];
+        if (!r.ok) throw new Error('GitHub antwortet mit ' + r.status);
+        const win = {};
+        new Function('window', await r.text())(win);
+        return win.shorts || [];
+    }
+
+    async function shortsSpeichern(aendern, meldung) {
+        const knopf = document.getElementById('s-knopf');
+        knopf.disabled = true;
+        try {
+            const liste = await shortsHolen();
+            aendern(liste);
+            if (!await ghPushFile('shorts.js', `window.shorts = ${JSON.stringify(liste, null, 2)};\n`, 'Admin: Shorts')) throw new Error('Push fehlgeschlagen.');
+            shortsListe = liste;
+            renderShorts();
+            sMeld(meldung, 'var(--success)');
+            return true;
+        } catch (e) { sMeld('❌ ' + e.message, 'var(--danger)'); return false; }
+        finally { knopf.disabled = false; }
+    }
+
+    async function ladeShorts() {
+        const sel = document.getElementById('s-heft');
+        const vorher = sel.value;
+        const ids = Object.keys(hefte).sort((a, b) => parseInt(b) - parseInt(a));
+        sel.innerHTML = ids.map(id => `<option value="${esc(id)}">Heft ${esc(id)}: ${esc(hefte[id].titel)}</option>`).join('');
+        if (vorher) sel.value = vorher;
+        shortSeiten();
+        sMeld('Lade…');
+        try { shortsListe = await shortsHolen(); renderShorts(); sMeld(''); }
+        catch (e) { sMeld('❌ ' + e.message, 'var(--danger)'); }
+    }
+
+    function shortBild() {
+        const id = document.getElementById('s-heft').value;
+        const seite = hefte[id]?.seiten?.[document.getElementById('s-seite').value - 1];
+        const bild = seite?.panels?.[0]?.bild;
+        return bild ? `heft${id}/${bild}` : '';
+    }
+
+    function shortSeiten() {
+        const id = document.getElementById('s-heft').value;
+        document.getElementById('s-seite').innerHTML = (hefte[id]?.seiten || []).map((s, i) => `<option value="${i + 1}">Seite ${i + 1}${s.titel ? ': ' + esc(s.titel) : ''}</option>`).join('');
+        shortVorschau();
+    }
+
+    function shortVorschau() {
+        const img = document.getElementById('s-vorschau');
+        const pfad = shortBild();
+        img.style.display = pfad ? 'block' : 'none';
+        img.onerror = () => { img.style.display = 'none'; };
+        if (pfad) img.src = pfad;
+    }
+
+    // Lädt eine eigene Datei nach shorts/ hoch und gibt den Pfad zurück
+    async function shortHochladen(datei) {
+        if (datei.size > 20 * 1024 * 1024) throw new Error('Datei größer als 20 MB.');
+        const endung = (datei.name.split('.').pop() || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        const pfad = `shorts/${Date.now()}.${endung}`;
+        const inhalt = await new Promise((ok, nein) => {
+            const l = new FileReader();
+            l.onload = () => ok(l.result.split(',')[1]);
+            l.onerror = () => nein(new Error('Datei nicht lesbar.'));
+            l.readAsDataURL(datei);
+        });
+        const { repo, branch, token } = getGHConfig();
+        const r = await fetch(`https://api.github.com/repos/${repo}/contents/${pfad}`, {
+            method: 'PUT',
+            headers: { Authorization: `token ${token}`, Accept: 'application/vnd.github.v3+json', 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: 'Admin: Short hochladen', content: inhalt, branch })
+        });
+        if (!r.ok) throw new Error('Upload fehlgeschlagen (' + r.status + ')');
+        return pfad;
+    }
+
+    async function neuerShort() {
+        const heft = document.getElementById('s-heft').value;
+        const seite = Number(document.getElementById('s-seite').value) || 1;
+        const datei = document.getElementById('s-datei').files[0];
+        const knopf = document.getElementById('s-knopf');
+        let medium = shortBild();
+        knopf.disabled = true;
+        try {
+            if (datei) { sMeld('⏳ Lade Datei hoch…'); medium = await shortHochladen(datei); }
+            if (!medium) throw new Error('Diese Seite hat kein Bild.');
+        } catch (e) { sMeld('❌ ' + e.message, 'var(--danger)'); knopf.disabled = false; return; }
+        const eintrag = { id: String(Date.now()), heft, seite, medium,
+            text: document.getElementById('s-text').value.trim(),
+            fuellen: document.getElementById('s-fuellen').checked };
+        if (await shortsSpeichern(l => l.unshift(eintrag), '✅ Online in etwa 1 Minute.')) {
+            document.getElementById('s-text').value = '';
+            document.getElementById('s-datei').value = '';
+        }
+    }
+
+    function renderShorts() {
+        document.getElementById('s-liste').innerHTML = shortsListe.map(s => `<div class="hkarte"><div class="hkopf">
+            <div class="htitel"><small>HEFT ${esc(s.heft)} · SEITE ${esc(s.seite)}</small>${esc(s.text) || '(ohne Text)'}</div>
+            <button onclick="shortHoch('${esc(s.id)}')" aria-label="Nach oben">↑</button>
+            <button onclick="shortWeg('${esc(s.id)}')" aria-label="Löschen">🗑️</button>
+        </div></div>`).join('');
+    }
+
+    function shortHoch(id) {
+        shortsSpeichern(l => { const i = l.findIndex(s => s.id === id); if (i > 0) [l[i - 1], l[i]] = [l[i], l[i - 1]]; }, '✅ Verschoben.');
+    }
+    function shortWeg(id) {
+        if (!confirm('Short aus dem Feed nehmen?')) return;
+        shortsSpeichern(l => { const i = l.findIndex(s => s.id === id); if (i >= 0) l.splice(i, 1); }, '✅ Entfernt.');
     }
 
     // ── Member-Verwaltung ──

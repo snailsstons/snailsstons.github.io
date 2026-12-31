@@ -246,6 +246,11 @@
         <div id="bookmark-text" style="font-size:0.85rem;font-weight:700;color:var(--gold);margin-top:3px;"></div>
     </div>
 
+    <a id="shorts-link" href="shorts.html" style="display:none;margin:0 15px 10px;padding:12px;text-align:center;border:1px solid var(--gold);border-radius:30px;color:var(--gold);font-weight:900;letter-spacing:2px;text-decoration:none;">▶ SHORTS</a>
+
+    <script src="shorts.js"></script>
+    <script>if ((window.shorts || []).length) document.getElementById('shorts-link').style.display = 'block';</script>
+
     <div class="char-hub">
         <div class="char-card" onclick="toggleFilter('Felix', this)"><div class="char-img-wrap"><img src="felix.jpg" class="char-img"></div><div class="char-name">Felix</div></div>
         <div class="char-card" onclick="toggleFilter('Archie', this)"><div class="char-img-wrap"><img src="archie.jpg" class="char-img"></div><div class="char-name">Archie</div></div>

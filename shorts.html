@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>SnailsStons | Shorts</title>
+<style>
+  :root { --gold:#d4af37; }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; background:#000; color:#fff; font-family:Inter,system-ui,sans-serif; overflow:hidden; }
+  #feed { height:100vh; height:100dvh; overflow-y:scroll; scroll-snap-type:y mandatory; scrollbar-width:none; }
+  #feed::-webkit-scrollbar { display:none; }
+  .short { height:100%; scroll-snap-align:start; scroll-snap-stop:always; display:flex; justify-content:center; }
+  .buehne { position:relative; height:100%; width:100%; max-width:calc(100vh * 9 / 16); overflow:hidden; }
+  .hinter { position:absolute; inset:-30px; width:calc(100% + 60px); height:calc(100% + 60px); object-fit:cover; filter:blur(24px) brightness(.4); }
+  .medium { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+  .fuellen .medium { object-fit:cover; }
+  .buehne:not(.fuellen) .medium { height:calc(100% - 160px); }
+  .short.aktiv img.medium { animation:zoom 9s ease-out forwards; }
+  @keyframes zoom { from { transform:scale(1); } to { transform:scale(1.08); } }
+  .info { position:absolute; left:0; right:0; bottom:0; padding:60px 16px calc(20px + env(safe-area-inset-bottom)); background:linear-gradient(transparent,rgba(0,0,0,.92) 55%); }
+  .heft { font-size:.65rem; font-weight:900; letter-spacing:2px; color:var(--gold); text-transform:uppercase; }
+  .text { font-size:.95rem; line-height:1.4; margin:6px 0 12px; }
+  .knopf { display:block; text-align:center; background:var(--gold); color:#000; font-weight:900; text-decoration:none; padding:14px; border-radius:30px; letter-spacing:1px; }
+  .knopf.bald { background:#222; color:#888; }
+  .zurueck { position:fixed; top:calc(10px + env(safe-area-inset-top)); left:12px; z-index:10; width:40px; height:40px; border-radius:50%; background:rgba(0,0,0,.65); color:#fff; text-decoration:none; display:flex; align-items:center; justify-content:center; font-size:1.2rem; }
+  .leer { margin:45vh auto 0; color:#888; text-align:center; }
+</style>
+</head>
+<body>
+<a class="zurueck" href="index.html" aria-label="Zurück">‹</a>
+<div id="feed"><p class="leer">Lade Shorts…</p></div>
+<script>
+window.hefte = {};
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const laden = src => new Promise(ok => { const s = document.createElement('script'); s.src = src + '?v=' + Date.now(); s.onload = s.onerror = ok; document.head.appendChild(s); });
+const istVideo = pfad => /\.(mp4|webm|mov)$/i.test(pfad);
+
+async function start() {
+    await laden('shorts.js');
+    const liste = window.shorts || [];
+    await Promise.all([...new Set(liste.map(s => s.heft))].map(id => laden(`data/heft${encodeURIComponent(id)}.js`)));
+    // Versteckte Hefte bleiben auch hier versteckt
+    const sichtbar = liste.filter(s => { const h = hefte[s.heft]; return h && (h.demnaechst || h.members || h.released === true); });
+    const feed = document.getElementById('feed');
+    if (!sichtbar.length) { feed.innerHTML = '<p class="leer">Noch keine Shorts. 🐌</p>'; return; }
+    feed.innerHTML = sichtbar.map(s => {
+        const h = hefte[s.heft];
+        const pfad = esc(encodeURI(s.medium));
+        const medium = istVideo(s.medium)
+            ? `<video class="medium" src="${pfad}" loop muted playsinline preload="metadata"></video>`
+            : `<img class="hinter" src="${pfad}" alt="" loading="lazy"><img class="medium" src="${pfad}" alt="${esc(s.text)}" loading="lazy">`;
+        const knopf = h.demnaechst
+            ? '<span class="knopf bald">BALD</span>'
+            : `<a class="knopf" href="comic-reader.html?heft=${encodeURIComponent(s.heft)}&seite=${Number(s.seite) || 1}">Zum Heft →</a>`;
+        return `<section class="short" id="s-${esc(s.id)}"><div class="buehne ${s.fuellen ? 'fuellen' : ''}">${medium}
+            <div class="info"><div class="heft">Heft ${esc(s.heft)} · ${esc(h.titel)}</div>
+            <div class="text">${esc(s.text)}</div>${knopf}</div></div></section>`;
+    }).join('');
+
+    const seher = new IntersectionObserver(es => es.forEach(e => {
+        e.target.classList.toggle('aktiv', e.isIntersecting);
+        const v = e.target.querySelector('video');
+        if (v) e.isIntersecting ? v.play().catch(() => {}) : v.pause();
+    }), { root: feed, threshold: 0.6 });
+    feed.querySelectorAll('.short').forEach(el => seher.observe(el));
+    // Tippen auf ein Video schaltet den Ton um
+    feed.addEventListener('click', e => { if (e.target.tagName === 'VIDEO') e.target.muted = !e.target.muted; });
+}
+start();
+</script>
+</body>
+</html>
