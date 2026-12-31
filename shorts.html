@@ -2,24 +2,24 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#000000">
 <title>SnailsStons | Shorts</title>
 <style>
   :root { --gold:#d4af37; }
   * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
   html,body { height:100%; background:#000; color:#fff; font-family:Inter,system-ui,sans-serif; overflow:hidden; }
-  #feed { height:100vh; height:100dvh; overflow-y:scroll; scroll-snap-type:y mandatory; scrollbar-width:none; }
+  #feed { position:fixed; top:0; left:0; right:0; height:100vh; height:100dvh; height:var(--hoehe, 100dvh); overflow-y:scroll; scroll-snap-type:y mandatory; scrollbar-width:none; }
   #feed::-webkit-scrollbar { display:none; }
   .short { height:100%; scroll-snap-align:start; scroll-snap-stop:always; display:flex; justify-content:center; }
-  .buehne { position:relative; height:100%; width:100%; max-width:calc(100vh * 9 / 16); overflow:hidden; }
+  .buehne { position:relative; height:100%; width:100%; max-width:calc(var(--hoehe, 100vh) * 9 / 16); overflow:hidden; }
   .hinter { position:absolute; inset:-30px; width:calc(100% + 60px); height:calc(100% + 60px); object-fit:cover; filter:blur(24px) brightness(.4); }
   .medium { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
   .fuellen .medium { object-fit:cover; }
-  .buehne:not(.fuellen) .medium { height:calc(100% - 160px); }
+  .buehne:not(.fuellen) .medium { height:calc(100% - 196px); }
   .short.aktiv img.medium { animation:zoom 9s ease-out forwards; }
   @keyframes zoom { from { transform:scale(1); } to { transform:scale(1.08); } }
-  .info { position:absolute; left:0; right:0; bottom:0; padding:60px 16px calc(20px + env(safe-area-inset-bottom)); background:linear-gradient(transparent,rgba(0,0,0,.92) 55%); }
+  .info { position:absolute; left:0; right:0; bottom:0; padding:60px 16px calc(56px + env(safe-area-inset-bottom)); background:linear-gradient(transparent,rgba(0,0,0,.92) 55%); }
   .heft { font-size:.65rem; font-weight:900; letter-spacing:2px; color:var(--gold); text-transform:uppercase; }
   .text { font-size:.95rem; line-height:1.4; margin:6px 0 12px; }
   .knopf { display:block; text-align:center; background:var(--gold); color:#000; font-weight:900; text-decoration:none; padding:14px; border-radius:30px; letter-spacing:1px; }
@@ -68,6 +68,11 @@ async function start() {
     // Tippen auf ein Video schaltet den Ton um
     feed.addEventListener('click', e => { if (e.target.tagName === 'VIDEO') e.target.muted = !e.target.muted; });
 }
+// Höhe = wirklich sichtbare Fläche (manche Handys rechnen die Leiste unten mit)
+const sicht = window.visualViewport;
+const hoehe = () => document.documentElement.style.setProperty('--hoehe', Math.round(sicht ? sicht.height : innerHeight) + 'px');
+(sicht || window).addEventListener('resize', hoehe);
+hoehe();
 start();
 </script>
 </body>
