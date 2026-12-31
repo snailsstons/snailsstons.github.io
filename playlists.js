@@ -50,8 +50,6 @@ window.playlistMap = [
   {
     "titel": "⭐ Members Only",
     "hefte": [
-      28,
-      27,
       26
     ],
     "membersOnly": false
