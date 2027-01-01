@@ -33,7 +33,6 @@ window.playlistMap = [
     "titel": "Shorts (Hefte)",
     "hefte": [
       15,
-      25,
       11,
       9,
       10,
@@ -51,5 +50,11 @@ window.playlistMap = [
     "titel": "⭐ Members Only",
     "hefte": [],
     "membersOnly": false
+  },
+  {
+    "titel": "In Arbeit",
+    "hefte": [
+      25
+    ]
   }
 ];
