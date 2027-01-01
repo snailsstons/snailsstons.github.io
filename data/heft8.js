@@ -1,7 +1,7 @@
 hefte["8"] = {
   "titel": "Das grüne Land",
   "teaser": "Schilf statt Steine: ein blauer Vogel, ein winziger Fisch und eine Schildkröte, der alles egal ist. 🐌✨",
-  "released": false,
+  "released": true,
   "cover": "cover.webp",
   "seiten": [
     {
@@ -193,5 +193,5 @@ hefte["8"] = {
     }
   ],
   "coverStory": "Schilf statt Steine: ein blauer Vogel, ein winziger Fisch und eine Schildkröte, der alles egal ist. 🐌✨",
-  "demnaechst": true
+  "members": false
 };
