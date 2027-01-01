@@ -46,9 +46,26 @@ input{width:64px;text-align:center}
   var SEITEN={5:10,8:11}[HEFT]||11;
   // Anteil jeder Seite am Song (Zeilen im Liedtext)
   var GEWICHT=HEFT===8?[11,12,4,8,14,6,4,8,8,6,9]:[];
-  var KEY='hoercomic_zeiten_'+HEFT;
+  var KEY='hoercomic_zeiten2_'+HEFT;
+  // Feste Zeiten zum Song: [Seite oder 'cover', Start jedes Panels in Sekunden]
+  var PLAN=HEFT===8?{laenge:'7:31',ab:[
+    [1,[0,30,41,52,62]],          // Intro + Vers 1
+    [2,[73,84,95,106]],           // Vers 2
+    ['cover',[117]],              // Chorus
+    [3,[138]],                    // Vers 3
+    [4,[155,162,169,176,183,189]],// Vers 4
+    [5,[196,205,214,223,231]],    // Vers 5
+    ['cover',[240]],              // Chorus
+    [6,[265,275,285]],            // Vers 6
+    [7,[295]],                    // Bridge
+    [8,[318,327,337,346]],        // Vers 7
+    [9,[356,363,369,376,383,389]],// Vers 8
+    [10,[396,402,408,415,421]],   // Vers 9
+    [11,[427]]                    // Outro
+  ]}:null;
+  if(PLAN)$('dauer').value=PLAN.laenge;
   var schritte=[],nr=0,laeuft=false,takt=false,zeit=0,letzte=0,zeiten=null,getippt=[];
-  try{zeiten=JSON.parse(localStorage.getItem(KEY));$('dauer').value=localStorage.getItem(KEY+'_d')||'4:00'}catch(e){}
+  try{zeiten=JSON.parse(localStorage.getItem(KEY));$('dauer').value=localStorage.getItem(KEY+'_d')||$('dauer').value}catch(e){}
 
   function ladeBild(url){return new Promise(function(ok){var i=new Image();i.onload=function(){ok(i)};i.onerror=function(){ok(null)};i.src=url})}
   async function seite(n){
@@ -82,7 +99,22 @@ input{width:64px;text-align:center}
       var ps=panels(img);
       ps.forEach(function(r){schritte.push({seite:n,img:img,r:r,w:w/ps.length})});
     }
+    if(PLAN)await planen();
     zeigen(0);
+  }
+  // Panels nach PLAN ordnen; passt die Panelzahl nicht, wird die Zeit gleich verteilt
+  async function planen(){
+    var cover=await ladeBild('heft'+HEFT+'/cover.webp')||await ladeBild('heft'+HEFT+'/cover.jpg');
+    var neu=[];
+    PLAN.ab.forEach(function(a,i){
+      var seite=a[0],z=a[1],ende=i+1<PLAN.ab.length?PLAN.ab[i+1][1][0]:451;
+      var ps=seite==='cover'?[{seite:'Cover',img:cover,r:{x:0,y:0,w:1,h:1}}]:schritte.filter(function(s){return s.seite===seite});
+      ps.forEach(function(s,k){
+        var t=ps.length===z.length?z[k]:z[0]+(ende-z[0])*k/ps.length;
+        neu.push({seite:s.seite,img:s.img,r:s.r,w:1,t:t});
+      });
+    });
+    schritte=neu;
   }
   function zeigen(i){
     nr=Math.max(0,Math.min(i,schritte.length-1));
@@ -96,11 +128,12 @@ input{width:64px;text-align:center}
     }else{el.className='bild leer';el.textContent='Seite '+s.seite+' folgt'}
     var alte=[].slice.call(st.children);st.appendChild(el);el.offsetWidth;el.classList.add('an');
     alte.forEach(function(a){a.style.opacity=0;setTimeout(function(){a.remove()},1300)});
-    $('info').textContent='Seite '+s.seite+' · Bild '+(nr+1)+' von '+schritte.length+(takt?' · TIPPEN bei jedem Wechsel':zeiten&&zeiten.length===schritte.length?' · deine Zeiten':' · geschätzte Zeiten');
+    $('info').textContent=(s.seite==='Cover'?'Cover':'Seite '+s.seite)+' · Bild '+(nr+1)+' von '+schritte.length+(takt?' · TIPPEN bei jedem Wechsel':zeiten&&zeiten.length===schritte.length?' · deine Zeiten':PLAN?' · im Takt zum Song':' · geschätzte Zeiten');
   }
   function sekunden(){var t=$('dauer').value.split(':');return (t.length>1?+t[0]*60+ +t[1]:+t[0])||240}
   function startzeiten(){
     if(zeiten&&zeiten.length===schritte.length)return zeiten;
+    if(PLAN)return schritte.map(function(s){return s.t});
     var summe=schritte.reduce(function(a,s){return a+s.w},0),bisher=0,d=sekunden();
     return schritte.map(function(s){var t=bisher/summe*d;bisher+=s.w;return t});
   }
