@@ -2,7 +2,6 @@ window.playlistMap = [
   {
     "titel": "Gandia und Umgebung",
     "hefte": [
-      18,
       2,
       17,
       6,
@@ -52,7 +51,8 @@ window.playlistMap = [
       22,
       21,
       20,
-      19
+      19,
+      18
     ]
   },
   {
