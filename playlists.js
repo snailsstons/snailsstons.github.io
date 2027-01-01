@@ -17,8 +17,7 @@ window.playlistMap = [
   {
     "titel": "Stella allein unterwegs",
     "hefte": [
-      14,
-      16
+      14
     ]
   },
   {
@@ -52,7 +51,8 @@ window.playlistMap = [
       20,
       19,
       18,
-      17
+      17,
+      16
     ]
   },
   {
