@@ -21,8 +21,7 @@ window.playlistMap = [
   {
     "titel": "Shorts (Hefte)",
     "hefte": [
-      9,
-      10
+      9
     ],
     "membersOnly": false
   },
@@ -52,7 +51,8 @@ window.playlistMap = [
       14,
       13,
       12,
-      11
+      11,
+      10
     ]
   },
   {
