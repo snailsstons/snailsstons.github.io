@@ -9,7 +9,7 @@
     
     <style>
         /* HIER IST DIE ÄNDERUNG: --gap von 15px auf 5px gesetzt */
-        :root { --gold: #d4af37; --header-h: 110px; --gap: 5px; }
+        :root { --gold: #d4af37; --header-h: 66px; --gap: 5px; }
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         
         html { background-color: #fff; }
@@ -46,6 +46,9 @@
             padding-bottom: 6px;
         }
 
+        /* Schlanker Header: nur Titel und Seitenzahl */
+        header h1, #heft-typ-display, #seite-titel, #progress-label { display: none !important; }
+        header { padding-left: 74px; padding-right: 74px; text-align: center; }
         h1 { font-family: 'Playfair Display', serif; font-size: 2rem; margin: 0; color: var(--gold); text-transform: uppercase; letter-spacing: 3px; }
         .page-counter { font-size: 0.8rem; color: #fff; font-weight: 900; letter-spacing: 2px; margin-top: 4px; text-transform: uppercase; text-shadow: 0 1px 4px rgba(0,0,0,0.8); }
 
@@ -927,7 +930,7 @@
                 container.appendChild(slide);
             });
 
-            document.getElementById('info-display').innerText = `${getHeftLabel(HEFT_ID, currentData)} | SEITE 1 von ${currentData.seiten.length}`;
+            document.getElementById('info-display').innerText = `${getHeftLabel(HEFT_ID, currentData)} · SEITE 1/${currentData.seiten.length}`;
             // Typ + Titel im Header
             const typEl = document.getElementById('heft-typ-display');
             const titEl = document.getElementById('heft-titel-display');
@@ -973,7 +976,7 @@
                 const curIndex = Math.round(container.scrollLeft / window.innerWidth);
                 currentPageIndex = curIndex;
                 if(currentData.seiten[curIndex]) {
-                    document.getElementById('info-display').innerText = `${getHeftLabel(HEFT_ID, currentData)} | SEITE ${curIndex + 1} von ${currentData.seiten.length}`;
+                    document.getElementById('info-display').innerText = `${getHeftLabel(HEFT_ID, currentData)} · SEITE ${curIndex + 1}/${currentData.seiten.length}`;
                     const s = currentData.seiten[curIndex];
                     const titelEl = document.getElementById('seite-titel');
                     if (titelEl) {
