@@ -1,5 +1,13 @@
 window.shorts = [
   {
+    "id": "1798837047599",
+    "heft": "6",
+    "seite": 10,
+    "medium": "heft6/6_10_P1.webp",
+    "text": "",
+    "fuellen": false
+  },
+  {
     "id": "1798837034029",
     "heft": "6",
     "seite": 8,
