@@ -46,13 +46,5 @@ window.shorts = [
     "medium": "heft8/8_3_P1.webp",
     "text": "",
     "fuellen": false
-  },
-  {
-    "id": "1798749807350",
-    "heft": "29",
-    "seite": 1,
-    "medium": "shorts/1798749803864.webp",
-    "text": "",
-    "fuellen": false
   }
 ];
