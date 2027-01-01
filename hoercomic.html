@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Hörcomic – Test | SnailsStons</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#07090f;color:#eee;font-family:system-ui,sans-serif;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+#stage{flex:1;position:relative;min-height:0;overflow:hidden;touch-action:none}
+.bild{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);opacity:0;transition:opacity 1.2s,transform 14s linear;background-repeat:no-repeat;border-radius:6px}
+.bild.an{opacity:1;transform:translate(-50%,-50%) scale(1.04)}
+.leer{display:flex;align-items:center;justify-content:center;text-align:center;border:1px dashed #456;width:80%;height:60%;color:#9ab}
+#info{font-size:.8rem;color:#9ab;text-align:center;padding:4px}
+#balken{height:3px;background:#1c2437}#balken i{display:block;height:100%;width:0;background:#f59e0b}
+.leiste{display:flex;gap:6px;padding:6px 8px;justify-content:center;flex-wrap:wrap;align-items:center}
+button,input{font:inherit;font-size:.9rem;background:#131d36;color:#eee;border:1px solid #2b3a5e;border-radius:10px;min-height:42px;padding:0 12px}
+button.p{background:#0e7490;border-color:#22d3ee;font-weight:700}
+input{width:64px;text-align:center}
+#player{height:170px;flex:none;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.8rem;color:#9ab}
+#player iframe{width:100%;height:100%;border:0}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="balken"><i></i></div>
+<div id="info">Lade Seiten …</div>
+<div class="leiste">
+  <button id="zurueck" aria-label="Zurück">⏮</button>
+  <button id="start" class="p">▶ Bilder starten</button>
+  <button id="weiter" aria-label="Weiter">⏭</button>
+  <label>Länge <input id="dauer" value="4:00" inputmode="numeric"></label>
+</div>
+<div class="leiste">
+  <button id="tippen">🥁 Takt tippen</button>
+  <button id="kopieren">📋 Zeiten kopieren</button>
+  <button id="loeschen">↺ Zeiten löschen</button>
+</div>
+<div id="player"><div><button id="laden" class="p">🎧 Song von Suno laden</button><br>Erst dann wird suno.com geladen. Suno sieht dabei deine IP-Adresse.</div></div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var HEFT=+(new URLSearchParams(location.search).get('heft')||8);
+  var SONG='8ac61c3d-23c2-4156-b9c4-5eba9d58b5df';
+  var SEITEN={5:10,8:11}[HEFT]||11;
+  // Anteil jeder Seite am Song (Zeilen im Liedtext)
+  var GEWICHT=HEFT===8?[11,12,4,8,14,6,4,8,8,6,9]:[];
+  var KEY='hoercomic_zeiten_'+HEFT;
+  var schritte=[],nr=0,laeuft=false,takt=false,zeit=0,letzte=0,zeiten=null,getippt=[];
+  try{zeiten=JSON.parse(localStorage.getItem(KEY));$('dauer').value=localStorage.getItem(KEY+'_d')||'4:00'}catch(e){}
+
+  function ladeBild(url){return new Promise(function(ok){var i=new Image();i.onload=function(){ok(i)};i.onerror=function(){ok(null)};i.src=url})}
+  async function seite(n){
+    for(var e of ['webp','jpg']){var b=await ladeBild('heft'+HEFT+'/'+HEFT+'_'+n+'_P1.'+e);if(b)return b}
+    return null;
+  }
+  // Panels = alles, was nicht mit dem weißen Seitenrand verbunden ist
+  function panels(img){
+    var W=416,H=Math.round(img.height*W/img.width),c=document.createElement('canvas');c.width=W;c.height=H;
+    var x=c.getContext('2d');x.drawImage(img,0,0,W,H);var d=x.getImageData(0,0,W,H).data;
+    var weiss=function(p){return d[p*4]>236&&d[p*4+1]>236&&d[p*4+2]>236};
+    var m=new Uint8Array(W*H),stapel=[];
+    function fuelle(p,wert,test){var q=[p],box=[W,H,0,0,0];m[p]=wert;
+      while(q.length){var k=q.pop(),px=k%W,py=(k/W)|0;box[0]=Math.min(box[0],px);box[1]=Math.min(box[1],py);box[2]=Math.max(box[2],px);box[3]=Math.max(box[3],py);box[4]++;
+        [px>0?k-1:-1,px<W-1?k+1:-1,py>0?k-W:-1,py<H-1?k+W:-1].forEach(function(n){if(n>=0&&!m[n]&&test(n)){m[n]=wert;q.push(n)}})}
+      return box}
+    for(var i=0;i<W;i++){[i,(H-1)*W+i].forEach(function(p){if(!m[p]&&weiss(p))fuelle(p,1,weiss)})}
+    for(var j=0;j<H;j++){[j*W,j*W+W-1].forEach(function(p){if(!m[p]&&weiss(p))fuelle(p,1,weiss)})}
+    var aus=[],ganz=[{x:0,y:0,w:1,h:1}],rand=0;
+    for(var r=0;r<W;r++){if(m[r])rand++}
+    if(rand<W*0.9)return ganz;
+    for(var p=0;p<W*H;p++){if(!m[p]){var b=fuelle(p,2,function(){return true});var bw=b[2]-b[0]+1,bh=b[3]-b[1]+1;
+      if(bw>W*0.25&&bh>H*0.1)aus.push({x:b[0]/W,y:b[1]/H,w:bw/W,h:bh/H})}}
+    aus.sort(function(a,b){return Math.abs(a.y-b.y)>0.06?a.y-b.y:a.x-b.x});
+    return aus.length?aus:ganz;
+  }
+  async function bauen(){
+    for(var n=1;n<=SEITEN;n++){
+      var img=await seite(n),w=GEWICHT[n-1]||8;
+      if(!img){schritte.push({seite:n,w:w});continue}
+      var ps=panels(img);
+      ps.forEach(function(r){schritte.push({seite:n,img:img,r:r,w:w/ps.length})});
+    }
+    zeigen(0);
+  }
+  function zeigen(i){
+    nr=Math.max(0,Math.min(i,schritte.length-1));
+    var s=schritte[nr],st=$('stage'),el=document.createElement('div');el.className='bild';
+    if(s.img){
+      var pw=s.r.w*s.img.width,ph=s.r.h*s.img.height,f=Math.min(st.clientWidth*0.95/pw,st.clientHeight*0.94/ph);
+      el.style.width=pw*f+'px';el.style.height=ph*f+'px';
+      el.style.backgroundImage='url("'+s.img.src+'")';
+      el.style.backgroundSize=s.img.width*f+'px '+s.img.height*f+'px';
+      el.style.backgroundPosition=(-s.r.x*s.img.width*f)+'px '+(-s.r.y*s.img.height*f)+'px';
+    }else{el.className='bild leer';el.textContent='Seite '+s.seite+' folgt'}
+    var alte=[].slice.call(st.children);st.appendChild(el);el.offsetWidth;el.classList.add('an');
+    alte.forEach(function(a){a.style.opacity=0;setTimeout(function(){a.remove()},1300)});
+    $('info').textContent='Seite '+s.seite+' · Bild '+(nr+1)+' von '+schritte.length+(takt?' · TIPPEN bei jedem Wechsel':zeiten&&zeiten.length===schritte.length?' · deine Zeiten':' · geschätzte Zeiten');
+  }
+  function sekunden(){var t=$('dauer').value.split(':');return (t.length>1?+t[0]*60+ +t[1]:+t[0])||240}
+  function startzeiten(){
+    if(zeiten&&zeiten.length===schritte.length)return zeiten;
+    var summe=schritte.reduce(function(a,s){return a+s.w},0),bisher=0,d=sekunden();
+    return schritte.map(function(s){var t=bisher/summe*d;bisher+=s.w;return t});
+  }
+  function lauf(jetzt){
+    if(!laeuft)return;
+    zeit+=(jetzt-letzte)/1000;letzte=jetzt;
+    var d=sekunden();$('balken').firstChild.style.width=Math.min(100,zeit/d*100)+'%';
+    if(!takt){var z=startzeiten();var i=0;while(i+1<z.length&&z[i+1]<=zeit)i++;if(i!==nr)zeigen(i);if(zeit>=d)pause()}
+    requestAnimationFrame(lauf);
+  }
+  function los(){laeuft=true;letzte=performance.now();$('start').textContent='⏸ Pause';requestAnimationFrame(lauf)}
+  function pause(){laeuft=false;$('start').textContent='▶ Bilder starten'}
+  function springen(i){zeigen(i);zeit=startzeiten()[nr]}
+  $('start').onclick=function(){if(!schritte.length)return;if(laeuft)return pause();if(zeit>=sekunden()){zeit=0;zeigen(0)}los()};
+  $('weiter').onclick=function(){
+    if(takt){
+      if(!laeuft)return;
+      getippt.push(Math.round(zeit*10)/10);zeigen(nr+1);
+      if(getippt.length===schritte.length){zeiten=getippt;takt=false;try{localStorage.setItem(KEY,JSON.stringify(zeiten))}catch(e){}$('tippen').textContent='🥁 Takt tippen';$('weiter').textContent='⏭';zeigen(nr);$('info').textContent='✅ Zeiten gespeichert';}
+    }else springen(nr+1)};
+  $('zurueck').onclick=function(){if(!takt)springen(nr-1)};
+  $('tippen').onclick=function(){
+    if(!schritte.length)return;
+    if(takt){takt=false;this.textContent='🥁 Takt tippen';$('weiter').textContent='⏭';pause();return}
+    takt=true;getippt=[0];zeit=0;zeigen(0);this.textContent='✖ Tippen abbrechen';$('weiter').textContent='👆 NÄCHSTES';los()};
+  $('kopieren').onclick=function(){
+    var t='Heft '+HEFT+' Länge '+$('dauer').value+' Zeiten '+JSON.stringify(startzeiten().map(function(x){return Math.round(x*10)/10}));
+    navigator.clipboard.writeText(t).then(function(){$('info').textContent='✅ Kopiert'},function(){prompt('Zeiten:',t)})};
+  $('loeschen').onclick=function(){zeiten=null;try{localStorage.removeItem(KEY)}catch(e){}zeigen(nr)};
+  $('dauer').onchange=function(){try{localStorage.setItem(KEY+'_d',this.value)}catch(e){}};
+  $('laden').onclick=function(){$('player').innerHTML='<iframe title="Suno-Song" src="https://suno.com/embed/'+SONG+'" allow="autoplay; encrypted-media" referrerpolicy="no-referrer"></iframe>'};
+  var wischX=null;
+  $('stage').onpointerdown=function(e){wischX=e.clientX};
+  $('stage').onpointerup=function(e){if(wischX===null)return;var dx=e.clientX-wischX;wischX=null;if(Math.abs(dx)>40)$(dx<0?'weiter':'zurueck').onclick()};
+  window.hc=function(){return schritte};
+  bauen();
+})();
+</script>
+</body>
+</html>
