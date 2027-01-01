@@ -8,18 +8,18 @@ window.shorts = [
     "fuellen": false
   },
   {
-    "id": "1798837034029",
-    "heft": "6",
-    "seite": 8,
-    "medium": "heft6/6_8_P1.webp",
-    "text": "",
-    "fuellen": false
-  },
-  {
     "id": "1798732198405",
     "heft": "5",
     "seite": 5,
     "medium": "shorts/1798732196132.webp",
+    "text": "",
+    "fuellen": false
+  },
+  {
+    "id": "1798837034029",
+    "heft": "6",
+    "seite": 8,
+    "medium": "heft6/6_8_P1.webp",
     "text": "",
     "fuellen": false
   },
