@@ -47,14 +47,15 @@ window.playlistMap = [
     ]
   },
   {
+    "titel": "In Arbeit !! ",
+    "hefte": [
+      25,
+      28
+    ]
+  },
+  {
     "titel": "⭐ Members Only",
     "hefte": [],
     "membersOnly": false
-  },
-  {
-    "titel": "In Arbeit",
-    "hefte": [
-      25
-    ]
   }
 ];
