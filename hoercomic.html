@@ -20,9 +20,13 @@ body{background:#07090f;color:#eee;font-family:system-ui,sans-serif;height:100vh
 button,input{font:inherit;font-size:.9rem;background:#131d36;color:#eee;border:1px solid #2b3a5e;border-radius:10px;min-height:42px;padding:0 12px}
 button.p{background:#0e7490;border-color:#22d3ee;font-weight:700}
 input{width:64px;text-align:center}
-#player{flex:1 1 0;min-height:150px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.8rem;color:#9ab}
+#player{position:relative;flex:1 1 0;min-height:150px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.8rem;color:#9ab}
 #player iframe{width:100%;height:100%;border:0}
 .nurtippen{display:none!important}body.tippen .nurtippen{display:flex!important}
+#schild{position:absolute;inset:0;background:#0d1328;display:flex;flex-direction:column;padding:8px 12px;text-align:center}
+#text{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;justify-content:safe center;white-space:pre-line;font-size:.85rem;line-height:1.45;color:#f3e9d2}
+#fuss{display:flex;justify-content:space-between;align-items:center;font-size:.7rem;color:#7c89a8}
+#stopp{min-height:30px;font-size:.75rem}
 </style>
 </head>
 <body>
@@ -146,10 +150,33 @@ input{width:64px;text-align:center}
     var summe=schritte.reduce(function(a,s){return a+s.w},0),bisher=0,d=sekunden();
     return schritte.map(function(s){var t=bisher/summe*d;bisher+=s.w;return t});
   }
+  // Liedtext: Abschnitte aus der Textdatei, Startzeiten in Sekunden
+  var TEXTAB=[0,19,73,117,138,155,196,240,265,295,318,356,396,427,447],verse=[];
+  if(HEFT===8)fetch('heft8/Heft8_Song.txt').then(function(a){return a.ok?a.text():''}).then(function(t){
+    t.split('\n').forEach(function(z){z=z.trim();
+      if(/^\[(Intro|Verse \d+|Chorus|Bridge|Outro|Spoken)\]$/.test(z))verse.push([]);
+      else if(z&&z[0]!=='['&&verse.length)verse[verse.length-1].push(z)});
+  });
+  // Deckt den Player ab, damit niemand den Song aus Versehen stoppt
+  var wach=null;
+  function schild(){
+    var e=document.createElement('div');e.id='schild';
+    e.innerHTML='<div id="text">🎶</div><div id="fuss"><span>Song: Suno</span><button id="stopp">✕ Beenden</button></div>';
+    $('player').appendChild(e);
+    $('stopp').onclick=function(){if(!confirm('Hörcomic beenden?'))return;pause();zeit=0;zeigen(0);$('balken').firstChild.style.width=0;neu('🎧 Song von Suno laden')};
+    try{navigator.wakeLock.request('screen').then(function(w){wach=w},function(){})}catch(x){}
+  }
+  function zeigetext(){
+    var el=$('text');if(!el||!verse.length)return;
+    var i=0;while(i+1<TEXTAB.length&&TEXTAB[i+1]<=zeit)i++;
+    var t=(verse[i]||[]).join('\n');
+    if(el.textContent!==t){el.textContent=t;el.scrollTop=0}
+  }
   function lauf(jetzt){
     if(!laeuft)return;
     zeit+=(jetzt-letzte)/1000;letzte=jetzt;
     var d=sekunden();$('balken').firstChild.style.width=Math.min(100,zeit/d*100)+'%';
+    zeigetext();
     if(!takt){var z=startzeiten();var i=0;while(i+1<z.length&&z[i+1]<=zeit)i++;if(i!==nr)zeigen(i);if(zeit>=d){pause();ende()}}
     requestAnimationFrame(lauf);
   }
@@ -181,14 +208,15 @@ input{width:64px;text-align:center}
   }
   window.addEventListener('blur',function(){setTimeout(function(){
     var f=document.querySelector('#player iframe');
-    if(startbereit&&f&&document.activeElement===f&&schritte.length&&!takt){startbereit=false;pause();zeit=0;zeigen(0);los()}
+    if(startbereit&&f&&document.activeElement===f&&schritte.length&&!takt){startbereit=false;pause();zeit=-2;zeigen(0);schild();los()} // 2 s Anlaufzeit von Suno
   },0)});
   // Am Ende Player entfernen, sonst läuft der Song in Endlosschleife
-  function ende(){
-    if(!document.querySelector('#player iframe'))return;
-    $('player').innerHTML='<button id="laden" class="p">🔁 Nochmal hören</button>';
+  function neu(beschriftung){
+    startbereit=false;if(wach){wach.release();wach=null}
+    $('player').innerHTML='<button id="laden" class="p">'+beschriftung+'</button>';
     $('laden').onclick=function(){zeit=0;zeigen(0);$('balken').firstChild.style.width=0;laden()};
   }
+  function ende(){if(document.querySelector('#player iframe'))neu('🔁 Nochmal hören')}
   $('laden').onclick=laden;
   if(new URLSearchParams(location.search).has('tippen'))document.body.classList.add('tippen');
   var wischX=null;
