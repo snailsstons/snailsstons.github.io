@@ -50,7 +50,8 @@ window.playlistMap = [
     "titel": "In Arbeit !! ",
     "hefte": [
       25,
-      28
+      28,
+      27
     ]
   },
   {
