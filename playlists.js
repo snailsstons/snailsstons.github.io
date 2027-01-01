@@ -51,7 +51,8 @@ window.playlistMap = [
     "hefte": [
       25,
       28,
-      27
+      27,
+      26
     ]
   },
   {
