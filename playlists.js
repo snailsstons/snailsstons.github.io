@@ -4,7 +4,6 @@ window.playlistMap = [
     "hefte": [
       18,
       20,
-      24,
       2,
       23,
       22,
@@ -52,7 +51,8 @@ window.playlistMap = [
       25,
       28,
       27,
-      26
+      26,
+      24
     ]
   },
   {
