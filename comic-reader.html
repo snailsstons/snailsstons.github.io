@@ -316,6 +316,7 @@
     <div id="viewport"></div>
 
     <div id="audio-btn" class="bottom-btn audio-btn" onclick="togglePageAudio()">🎵</div>
+    <a id="hoer-btn" href="hoercomic.html?heft=8" style="display:none;position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:20;height:44px;padding:0 16px;border-radius:22px;align-items:center;background:var(--gold);color:#000;font-weight:900;font-size:0.8rem;text-decoration:none;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,0.6)">🎧 Hörcomic</a>
     <div class="bottom-btn share-btn" onclick="shareHeft()" title="Teilen">↗</div>
     <div id="share-toast" class="share-toast">LINK KOPIERT ✓</div>
     <a href="#" class="bottom-btn skript-btn" onclick="openRomanOrStory()">STORY</a>
@@ -932,6 +933,8 @@
 
             document.getElementById('info-display').innerText = `${getHeftLabel(HEFT_ID, currentData)} · SEITE 1/${currentData.seiten.length}`;
             // Typ + Titel im Header
+            // Hefte mit Song bekommen den Hörcomic-Knopf
+            if (HEFT_ID === '8') document.getElementById('hoer-btn').style.display = 'flex';
             const typEl = document.getElementById('heft-typ-display');
             const titEl = document.getElementById('heft-titel-display');
             if (typEl) typEl.innerText = getHeftLabel(HEFT_ID, currentData);
