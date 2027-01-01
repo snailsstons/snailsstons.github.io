@@ -1,6 +1,6 @@
 hefte["0"] = {
   "titel": "Schmierheft",
-  "released": true,
+  "released": false,
   "cover": "cover.jpg",
   "video": "",
   "teaser": "Ehemalige YouTube Videos",
