@@ -29,7 +29,7 @@ input{width:64px;text-align:center}
 <div id="stage"></div>
 <div id="balken"><i></i></div>
 <div id="info">Lade Seiten …</div>
-<div class="leiste">
+<div class="leiste nurtippen">
   <button id="zurueck" aria-label="Zurück">⏮</button>
   <button id="start" class="p">▶ Bilder starten</button>
   <button id="weiter" aria-label="Weiter">⏭</button>
@@ -193,7 +193,7 @@ input{width:64px;text-align:center}
   if(new URLSearchParams(location.search).has('tippen'))document.body.classList.add('tippen');
   var wischX=null;
   $('stage').onpointerdown=function(e){wischX=e.clientX};
-  $('stage').onpointerup=function(e){if(wischX===null)return;var dx=e.clientX-wischX;wischX=null;if(Math.abs(dx)>40)$(dx<0?'weiter':'zurueck').onclick()};
+  $('stage').onpointerup=function(e){if(wischX===null||!document.body.classList.contains('tippen'))return;var dx=e.clientX-wischX;wischX=null;if(Math.abs(dx)>40)$(dx<0?'weiter':'zurueck').onclick()};
   window.hc=function(){return schritte};
   bauen();
 })();
