@@ -13,7 +13,7 @@ hefte["0"] = {
       "akt": "",
       "panels": [
         {
-          "bild": "0_1_P1.webg",
+          "bild": "0_1_P1.webp",
           "format": "2:3",
           "wide": true,
           "tall": false,
