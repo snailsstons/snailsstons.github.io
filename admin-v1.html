@@ -122,7 +122,7 @@
         <button data-ziel="hefte" onclick="zeige('hefte')">📚 Hefte</button>
         <button data-ziel="inhalt" onclick="zeige('inhalt')">✏️ Inhalt</button>
         <button data-ziel="shorts" onclick="zeige('shorts'); ladeShorts()">🎬 Shorts</button>
-        <button data-ziel="member" onclick="zeige('member'); ladeMember()">⭐ Member</button>
+        <button data-ziel="member" onclick="zeige('member'); ladeMember()">🐌 Paten</button>
         <button data-ziel="github" onclick="zeige('github')">⚙️ GitHub</button>
     </div>
     <div id="heft-wahl">
@@ -226,6 +226,8 @@
             </div>
         </div>
         <div id="m-ideen"></div>
+        <div id="m-paten"></div>
+        <div hidden>
         <div id="m-anfragen"></div>
         <div id="m-liste"></div>
         <div class="card">
@@ -235,6 +237,7 @@
             <select id="m-level" style="margin-bottom:8px;"><option value="silver">Silver</option><option value="gold">Gold</option><option value="bronze">Bronze</option></select>
             <select id="m-dauer" style="margin-bottom:8px;"><option value="1">1 Monat</option><option value="3">3 Monate</option><option value="12">12 Monate</option></select>
             <button class="btn" onclick="neuerMember()">🔑 ANLEGEN</button>
+        </div>
         </div>
     </div>
 
@@ -1275,6 +1278,12 @@
         const heute = new Date().toISOString().slice(0, 10);
         const de = s => String(s || '').split('-').reverse().join('.');
         const opt = l => ['bronze','silver','gold'].map(x => `<option value="${x}" ${x === l ? 'selected' : ''}>${x}</option>`).join('');
+        mPaten = d.paten || [];
+        document.getElementById('m-paten').innerHTML = mPaten.map((p, i) => `<div class="card">
+            <b>🐌 ${esc(p.name)}</b><br><span style="font-size:0.85rem;">${de(p.datum)}${p.ideen ? ' · 💡 Ideen' : ''}${p.spende ? ' · 💶 Spende' : ''} · ${p.heft ? 'Gast in Heft ' + p.heft : 'noch ohne Gastrolle'}</span>
+            ${p.wunsch ? `<p style="font-size:0.9rem;color:#aaa;">${esc(p.wunsch)}</p>` : ''}
+            <div style="display:flex;gap:10px;margin-top:8px;"><button class="btn btn-sec" style="flex:1;" onclick="pateHeft(${i})">📖 Gastrolle</button>
+            <button class="btn btn-sec" style="flex:1;" onclick="pateLoeschen(${i})">🗑 Löschen</button></div></div>`).join('');
         mIdeen = d.ideen || [];
         document.getElementById('m-ideen').innerHTML = mIdeen.map((x, i) => `<div class="card" style="border-color:var(--gold);">
             <b>✍️ ${esc(x.name || 'Anonym')}</b><br><span style="font-size:0.85rem;">${de(x.datum)}${x.heft ? ' · ' + esc(x.heft) : ''}</span>
@@ -1294,7 +1303,7 @@
             <div style="display:flex;gap:6px;">${[1,3,12].map(n => `<button class="btn btn-sec" style="flex:1;" onclick="verlaengern(${i},${n})">+${n} Mon.</button>`).join('')}</div>
             <div style="display:flex;gap:6px;margin-top:6px;"><button class="btn btn-sec" style="flex:1;" onclick="neuToken(${i})">🔑 Neuer Token</button>
             <button class="btn btn-sec" style="flex:1;background:var(--danger);" onclick="loeschen(${i})">🗑 Löschen</button></div></div>`).join('');
-        mMeld(`${mIdeen.length} Ideen · ${d.requests.length} Anfragen · ${d.members.length} Member`, 'var(--success)');
+        mMeld(`${mPaten.length} Paten · ${mIdeen.length} Ideen`, 'var(--success)');
     }
     function plusMonate(ab, n) { const d = new Date(ab + 'T12:00:00Z'); d.setUTCMonth(d.getUTCMonth() + Number(n)); return d.toISOString().slice(0, 10); }
     async function mToken(name) {
@@ -1326,6 +1335,14 @@
         const f = id => document.getElementById(id);
         if (!f('m-name').value.trim()) return mMeld('Name fehlt.', 'var(--danger)');
         if (await anlegen(f('m-name').value.trim(), f('m-email').value.trim(), f('m-level').value, f('m-dauer').value)) { f('m-name').value = ''; f('m-email').value = ''; }
+    }
+    let mPaten = [];
+    async function pateHeft(i) {
+        const n = prompt('Gastrolle in Heft Nr. (leer = keine):', mPaten[i].heft || '');
+        if (n !== null && await mApi('/admin/pate-heft', { hash: mPaten[i].hash, heft: parseInt(n) || null })) ladeMember();
+    }
+    async function pateLoeschen(i) {
+        if (confirm('Pate löschen?') && await mApi('/admin/pate-delete', { hash: mPaten[i].hash })) ladeMember();
     }
     let mIdeen = [];
     async function ideeLoeschen(i) {

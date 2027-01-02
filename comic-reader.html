@@ -995,8 +995,8 @@
                         maxReached = curIndex;
                         updateProgress(maxReached, currentData.seiten.length);
                     }
-                    // Lesezeichen ab Silver speichern
-                    if (hasLevel('silver')) {
+                    // Lesezeichen für Paten speichern
+                    if (localStorage.getItem('ss_pate')) {
                         localStorage.setItem('ss_bookmark', JSON.stringify({
                             heft: HEFT_ID,
                             seite: curIndex + 1,

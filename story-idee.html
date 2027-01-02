@@ -25,6 +25,7 @@ button:disabled{opacity:.5}
 </form>
 <script>
 const $ = id => document.getElementById(id);
+try { $('name').value = JSON.parse(localStorage.getItem('ss_pate')).name; } catch {}
 $('form').addEventListener('submit', async e => {
   e.preventDefault();
   const melde = (t, ok) => { $('meldung').textContent = t; $('meldung').style.color = ok ? '#28a745' : '#ff6666'; };

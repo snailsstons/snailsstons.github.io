@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Pate werden | SnailsStons</title>
+<style>
+body{background:#060606;color:#ccc;font-family:system-ui,sans-serif;max-width:620px;margin:0 auto;padding:24px;line-height:1.5}
+h1,h2{color:#d4af37}h2{font-size:1rem;margin-top:28px}a{color:#d4af37}
+label{display:block;color:#d4af37;font-size:.8rem;font-weight:700;margin:14px 0 4px}
+input[type=text],textarea{box-sizing:border-box;width:100%;background:#000;border:1px solid #333;color:#fff;border-radius:10px;padding:12px;font:inherit}
+.box{display:flex;gap:10px;margin:12px 0;color:#ccc;font-weight:400;font-size:.9rem}
+.weg{position:absolute;left:-9999px}
+button{width:100%;background:#d4af37;color:#000;border:0;border-radius:10px;padding:14px;font-weight:800;font-size:1rem;margin-top:10px}
+button.leise{background:#222;color:#ccc}button:disabled{opacity:.5}
+#code{font:800 1.4rem monospace;color:#fff;border:1px dashed #d4af37;border-radius:10px;padding:14px;text-align:center;user-select:all}
+#meldung{margin-top:12px;text-align:center;font-weight:700;color:#ff6666}
+</style></head><body>
+<a href="index.html">← Zurück</a>
+<h1>🐌 Pate der SnailsStons</h1>
+
+<section id="neu">
+<p>Kostenlos, ohne E-Mail. Als Pate bekommst du:</p>
+<ul><li>eine kleine Gastrolle als Schnecke in einem Heft</li><li>dein Lesezeichen zum Weiterlesen</li></ul>
+<form id="form">
+<label for="name">Name oder Spitzname (so heißt deine Gast-Schnecke)</label><input type="text" id="name" maxlength="30" required>
+<label for="wunsch">Wie soll deine Schnecke aussehen? (freiwillig)</label><textarea id="wunsch" rows="3" maxlength="300" placeholder="z.B. grünes Haus, Strohhut, spielt Gitarre"></textarea>
+<label>Willst du mehr tun? (freiwillig)</label>
+<label class="box"><input type="checkbox" id="ideen"><span>Ich liefere Story-Ideen</span></label>
+<label class="box"><input type="checkbox" id="spende"><span>Ich würde später auch mit einer Spende helfen (noch nicht möglich)</span></label>
+<input class="weg" type="text" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<label class="box"><input type="checkbox" id="ja" required><span>Meine Angaben dürfen gespeichert und meine Gast-Schnecke im Comic veröffentlicht werden. Unter 14 frage ich vorher meine Eltern. <a href="datenschutz.html">Datenschutz</a></span></label>
+<button id="senden">PATE WERDEN</button>
+</form>
+<h2>Schon Pate?</h2>
+<input type="text" id="alt" placeholder="Dein Paten-Code" autocapitalize="none" autocomplete="off">
+<button class="leise" id="rein">ANMELDEN</button>
+</section>
+
+<section id="da" hidden>
+<p id="hallo"></p>
+<div id="code"></div>
+<p>Das ist dein Paten-Code. <b>Schreib ihn dir auf!</b> Ohne E-Mail können wir ihn nicht wiederherstellen.</p>
+<button id="kopie">📋 CODE KOPIEREN</button>
+<p><a href="story-idee.html">✍️ Story-Idee einsenden</a></p>
+<button class="leise" id="raus">Auf diesem Gerät abmelden</button>
+<button class="leise" id="loeschen">Patenschaft löschen</button>
+</section>
+<div id="meldung" role="status"></div>
+<script>
+const $ = id => document.getElementById(id);
+const API = 'https://snails-auth.dragonschain.workers.dev';
+const melde = t => $('meldung').textContent = t;
+const lesen = () => { try { return JSON.parse(localStorage.getItem('ss_pate')); } catch { return null; } };
+async function api(pfad, daten) {
+  const r = await fetch(API + pfad, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(daten) });
+  if (!r.ok) throw Object.assign(new Error(r.status), { status: r.status });
+  return r.json();
+}
+function zeige(p) {
+  $('neu').hidden = !!p; $('da').hidden = !p;
+  if (!p) return;
+  $('code').textContent = p.code;
+  $('hallo').textContent = 'Willkommen, ' + p.name + '! ' + (p.heft ? 'Deine Gast-Schnecke: Heft ' + p.heft + ' 🎉' : 'Deine Gastrolle kommt noch.');
+}
+function merke(p) { try { localStorage.setItem('ss_pate', JSON.stringify(p)); } catch {} zeige(p); melde(''); }
+function neuerCode(name) {
+  const z = 'abcdefghjkmnpqrstuvwxyz23456789';
+  const r = [...crypto.getRandomValues(new Uint32Array(10))].map(x => z[x % z.length]).join('');
+  return (name.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 4) || 'snail') + '-' + r;
+}
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('name').value.trim();
+  if (name.length < 2) return melde('Bitte gib einen Namen ein.');
+  const code = neuerCode(name);
+  $('senden').disabled = true; melde('');
+  try {
+    await api('/pate', { code, name, wunsch: $('wunsch').value, ideen: $('ideen').checked, spende: $('spende').checked, website: $('website').value, einwilligung: $('ja').checked });
+    if (!$('website').value) merke({ code, name });
+  } catch { melde('Das hat nicht geklappt. Bitte versuch es später nochmal.'); }
+  $('senden').disabled = false;
+});
+$('rein').onclick = async () => {
+  const code = $('alt').value.trim().toLowerCase();
+  if (!code) return;
+  try { const d = await api('/pate-login', { code }); merke({ code, name: d.name, heft: d.heft }); }
+  catch (e) { melde(e.status === 401 ? 'Diesen Code kennen wir nicht.' : 'Keine Verbindung, bitte später nochmal.'); }
+};
+$('kopie').onclick = () => navigator.clipboard.writeText(lesen().code);
+$('raus').onclick = () => { if (confirm('Abmelden? Hast du deinen Code notiert?')) { localStorage.removeItem('ss_pate'); zeige(null); } };
+$('loeschen').onclick = async () => {
+  if (!confirm('Patenschaft und deine Daten wirklich löschen?')) return;
+  try { await api('/pate-delete', { code: lesen().code }); localStorage.removeItem('ss_pate'); zeige(null); melde('Gelöscht.'); }
+  catch { melde('Löschen hat nicht geklappt, bitte später nochmal.'); }
+};
+const p = lesen();
+zeige(p);
+if (p) api('/pate-login', { code: p.code }).then(d => merke({ code: p.code, name: d.name, heft: d.heft })).catch(() => {});
+</script>
+</body></html>

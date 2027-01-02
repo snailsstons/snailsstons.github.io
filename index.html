@@ -82,7 +82,7 @@
             return true; // Alles frei, Stufen werden neu gedacht
         }
         function showBookmark() {
-            if (!hasLevel('silver')) return;
+            if (!localStorage.getItem('ss_pate')) return; // Lesezeichen für Paten
             try {
                 const bm = JSON.parse(localStorage.getItem('ss_bookmark'));
                 if (!bm) return;
@@ -479,7 +479,7 @@
     });
     </script>
 
-    <div style="margin:30px 16px 0;"><a href="story-idee.html" style="display:block; text-decoration:none; text-align:center; background:#111; border:1px solid var(--gold,#d4af37); border-radius:16px; padding:18px; color:var(--gold,#d4af37); font-weight:800;">✍️ Deine Story-Idee<br><span style="font-weight:400; font-size:0.8rem; color:#999;">Was soll die Crew erleben? Für alle, kostenlos.</span></a></div>
+    <div style="margin:30px 16px 0;"><a href="pate.html" style="display:block; margin-bottom:10px; text-decoration:none; text-align:center; background:var(--gold,#d4af37); border-radius:16px; padding:18px; color:#000; font-weight:800;">🐌 Pate der SnailsStons<br><span style="font-weight:400; font-size:0.8rem;">Gastrolle im Heft und Lesezeichen. Kostenlos, ohne E-Mail.</span></a><a href="story-idee.html" style="display:block; text-decoration:none; text-align:center; background:#111; border:1px solid var(--gold,#d4af37); border-radius:16px; padding:18px; color:var(--gold,#d4af37); font-weight:800;">✍️ Deine Story-Idee<br><span style="font-weight:400; font-size:0.8rem; color:#999;">Was soll die Crew erleben? Für alle, kostenlos.</span></a></div>
 
     <!-- ── ANLEITUNG BANNER ──────────────────────── -->
     <div style="display:flex; gap:10px; margin:30px 16px 40px;">
