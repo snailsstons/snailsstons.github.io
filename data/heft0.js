@@ -40,6 +40,23 @@ hefte["0"] = {
           "caption": ""
         }
       ]
+    },
+    {
+      "nummer": 3,
+      "titel": "",
+      "akt": "",
+      "panels": [
+        {
+          "bild": "0_3_P1.webp",
+          "format": "2:3",
+          "wide": true,
+          "tall": false,
+          "locDna": "",
+          "story": "",
+          "skript": "",
+          "caption": ""
+        }
+      ]
     }
   ],
   "members": false,
