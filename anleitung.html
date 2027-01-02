@@ -184,47 +184,178 @@
     </div>
 
     <div class="section">
-        <div class="section-title">Alles frei</div>
-        <p>Alle Hefte und Hörcomics sind frei. Du hast eine Story-Idee? Schreib an <strong>SnailsStons@gmail.com</strong>.</p>
-    </div>
 
-    
-        <!-- ── MEMBERS ──────────────────────────────── -->
-        <div class="section-title">Members Bereich</div>
+        <!-- ── STARTSEITE ─────────────────────── -->
+        <div class="section-title">Die Startseite</div>
 
         <div class="card highlight">
-            <div class="card-icon">⭐</div>
+            <div class="card-icon">🎬</div>
             <div class="card-body">
-                <div class="card-title">Exklusive Inhalte für Members</div>
+                <div class="card-title">Playlists & Kategorien</div>
                 <div class="card-desc">
-                    Bestimmte Hefte und Bonus-Panels sind nur für Members sichtbar.
-                    Als Gast siehst du das <strong>🔒 Schloss</strong> – als Member öffnet sich alles.
+                    Die Hefte sind in <strong>Kategorien</strong> eingeteilt – scrolle horizontal durch die Reihen. Jede Kategorie erzählt einen eigenen Bogen.
                 </div>
             </div>
         </div>
 
         <div class="card">
-            <div class="card-icon">🔓</div>
+            <div class="card-icon">🔍</div>
             <div class="card-body">
-                <div class="card-title">So wirst du Member</div>
+                <div class="card-title">Charakter-Filter</div>
                 <div class="card-desc">
-                    Schreib uns eine E-Mail – wir schicken dir deinen persönlichen
-                    <strong>Member-Token</strong> mit Laufzeit.
+                    Tippe auf einen der <strong>Charakter-Avatare</strong> oben – die Galerie zeigt nur noch Hefte in denen dieser Char vorkommt. Nochmal tippen = Filter weg.
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">📊</div>
+            <div class="card-body">
+                <div class="card-title">Lesefortschritt auf der Karte</div>
+                <div class="card-desc">
+                    Jede Heft-Karte zeigt unten einen <strong>4px Balken</strong>:
+                </div>
+            </div>
+        </div>
+
+        <div class="progress-demo">
+            <div class="progress-demo-title">Balken-Legende</div>
+            <div class="bar-row">
+                <div class="bar-wrap"><div class="bar-fill" style="width:0%; background:#333;"></div></div>
+                <div class="bar-label">⬛ <strong>Leer</strong> – noch nicht gelesen</div>
+            </div>
+            <div class="bar-row">
+                <div class="bar-wrap"><div class="bar-fill" style="width:50%; background:#d4af37;"></div></div>
+                <div class="bar-label">🟡 <strong>Gelb</strong> – angefangen</div>
+            </div>
+            <div class="bar-row">
+                <div class="bar-wrap"><div class="bar-fill" style="width:100%; background:#4caf50;"></div></div>
+                <div class="bar-label">🟢 <strong>Grün</strong> – fertig gelesen</div>
+            </div>
+        </div>
+
+        <!-- ── IM COMIC READER ──────────────── -->
+        <div class="section-title">Im Comic Reader</div>
+
+        <div class="gesture-row">
+            <div class="gesture-item">
+                <div class="gesture-icon">👆</div>
+                <span class="gesture-label">Wischen</span>
+                <div class="gesture-desc">Links / rechts durch die Seiten</div>
+            </div>
+            <div class="gesture-item">
+                <div class="gesture-icon">↩️</div>
+                <span class="gesture-label">Zurück</span>
+                <div class="gesture-desc">Ganz links wischen – zurück zur Galerie</div>
+            </div>
+        </div>
+
+        <div class="gesture-row">
+            <div class="gesture-item">
+                <div class="gesture-icon">🔎</div>
+                <span class="gesture-label">Lupe</span>
+                <div class="gesture-desc">Panel antippen – Vollbild-Zoom öffnet sich</div>
+            </div>
+            <div class="gesture-item">
+                <div class="gesture-icon">🤏</div>
+                <span class="gesture-label">Pinch-Zoom</span>
+                <div class="gesture-desc">Im Vollbild auf bis zu 5× reinzoomen</div>
+            </div>
+        </div>
+
+        <div class="gesture-row">
+            <div class="gesture-item">
+                <div class="gesture-icon">👆👆</div>
+                <span class="gesture-label">Doppel-Tap</span>
+                <div class="gesture-desc">Schnell auf 2,5× zoomen – nochmal zurück</div>
+            </div>
+            <div class="gesture-item">
+                <div class="gesture-icon">✋</div>
+                <span class="gesture-label">Drag</span>
+                <div class="gesture-desc">Bei Zoom das Bild frei verschieben</div>
+            </div>
+        </div>
+
+        <div class="card highlight">
+            <div class="card-icon">📖</div>
+            <div class="card-body">
+                <div class="card-title">STORY Button – das Highlight</div>
+                <div class="card-desc">
+                    Unten rechts im Reader. Öffnet ein Sheet mit <strong>Story-Text, Dialogen und Location-Info</strong> zur aktuellen Seite. Wechselt automatisch beim Blättern.
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">🎵</div>
+            <div class="card-body">
+                <div class="card-title">Seiten-Audio</div>
+                <div class="card-desc">
+                    Wenn eine Seite einen <strong>Soundtrack</strong> hat, erscheint der 🎵 Button automatisch. Antippen startet die Musik – nochmal pausiert sie. Beim Blättern wechselt der Track.
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">📍</div>
+            <div class="card-body">
+                <div class="card-title">Seiten-Counter</div>
+                <div class="card-desc">
+                    Oben im Header: <strong>HEFT X | SEITE Y von Z</strong>. Immer sichtbar – du weißt genau wo du bist.
+                </div>
+            </div>
+        </div>
+
+        <!-- ── ALS APP INSTALLIEREN ─────────── -->
+        <div class="section-title">Als App installieren</div>
+
+        <div class="card">
+            <div class="card-icon">📱</div>
+            <div class="card-body">
+                <div class="card-title">Zwei separate Apps</div>
+                <div class="card-desc">
+                    SnailsStons lässt sich als <strong>echte App</strong> auf dem Homescreen installieren – ohne App Store. Kein Browser-Rand, kein URL-Balken.
                 </div>
             </div>
         </div>
 
         <div class="step-row">
             <div class="step-num">1</div>
-            <div class="step-text">E-Mail an <strong>SnailsStons@gmail.com</strong> – kurze Nachricht reicht</div>
+            <div class="step-text"><strong>Safari / Chrome</strong> öffnen und snails-stons.netlify.app aufrufen</div>
         </div>
         <div class="step-row">
             <div class="step-num">2</div>
-            <div class="step-text">Du bekommst deinen persönlichen <strong>Token</strong> zurück</div>
+            <div class="step-text"><strong>iOS:</strong> Teilen-Button → „Zum Home-Bildschirm" &nbsp;|&nbsp; <strong>Android:</strong> Menü → „App installieren"</div>
         </div>
         <div class="step-row">
             <div class="step-num">3</div>
-            <div class="step-text">Token auf <strong>members.html</strong> eingeben – fertig</div>
+            <div class="step-text">Fertig – SnailsStons startet wie eine native App 🐌</div>
+        </div>
+
+        <!-- ── TIPP ───────────────────────────── -->
+        <div class="section-title">Tipp</div>
+
+        <div class="card highlight">
+            <div class="card-icon">💡</div>
+            <div class="card-body">
+                <div class="card-title">Immer aktuell</div>
+                <div class="card-desc">
+                    Neue Hefte erscheinen <strong>automatisch</strong> in der Galerie – kein Update, kein Download. Einfach die App öffnen und loslegen.
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    
+        <!-- ── ALLES FREI ── -->
+        <div class="section-title">Alles frei</div>
+        <div class="card highlight">
+            <div class="card-icon">🐌</div>
+            <div class="card-body">
+                <div class="card-title">Lesen und hören ohne Anmeldung</div>
+                <div class="card-desc">Alle Hefte und Hörcomics sind frei. Du hast eine Story-Idee? Dann schreib uns.</div>
+            </div>
         </div>
 
         <div class="card highlight" style="margin-top:12px;">
