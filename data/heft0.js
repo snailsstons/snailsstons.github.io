@@ -6,25 +6,7 @@ hefte["0"] = {
   "teaser": "Designer Seite",
   "locDna": "",
   "coverStory": "Designer Seite",
-  "seiten": [
-    {
-      "nummer": 1,
-      "titel": "",
-      "akt": "",
-      "panels": [
-        {
-          "bild": "0_1_P1.webp",
-          "format": "2:3",
-          "wide": true,
-          "tall": false,
-          "locDna": "",
-          "story": "",
-          "skript": "",
-          "caption": ""
-        }
-      ]
-    }
-  ],
+  "seiten": [],
   "members": false,
   "typ": ""
 };
