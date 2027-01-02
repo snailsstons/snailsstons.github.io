@@ -13,7 +13,7 @@ window.playlistMap = [
       8,
       0
     ],
-    "membersOnly": false
+    "membersOnly": true
   },
   {
     "titel": "Stella allein unterwegs",
