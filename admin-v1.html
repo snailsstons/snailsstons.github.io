@@ -1348,6 +1348,10 @@
         document.getElementById('m-paten').innerHTML = mPaten.map((p, i) => `<div class="card">
             <b>🐌 ${esc(p.name)}</b><br><span style="font-size:0.85rem;">${de(p.datum)}${p.ideen ? ' · 💡 Ideen' : ''}${p.spende ? ' · 💶 Spende' : ''} · ${p.heft ? 'Gast in Heft ' + p.heft : 'noch ohne Gastrolle'}</span>
             ${p.wunsch ? `<p style="font-size:0.9rem;color:#aaa;">${esc(p.wunsch)}</p>` : ''}
+            ${(d.post || []).filter(m => m.hash === p.hash).map(m => `<p style="font-size:0.85rem;white-space:pre-wrap;margin:6px 0;${m.von === 'chris' ? 'color:var(--gold);' : ''}"><b>${m.von === 'chris' ? 'Du' : esc(p.name)}</b> ${de(m.datum)}: ${esc(m.text)}</p>`).join('')}
+            ${((d.post || []).filter(m => m.hash === p.hash).pop() || {}).von === 'pate' ? '<b style="color:var(--success);">✉️ wartet auf Antwort</b>' : ''}
+            <textarea id="antwort-${i}" rows="2" maxlength="1000" placeholder="Antwort an ${esc(p.name)}" style="width:100%;margin-top:6px;"></textarea>
+            <button class="btn" style="margin-top:6px;" onclick="pateAntwort(${i})">✉️ ANTWORTEN</button>
             <div style="display:flex;gap:10px;margin-top:8px;"><button class="btn btn-sec" style="flex:1;" onclick="pateHeft(${i})">📖 Gastrolle</button>
             <button class="btn btn-sec" style="flex:1;" onclick="pateLoeschen(${i})">🗑 Löschen</button></div></div>`).join('');
         mIdeen = d.ideen || [];
@@ -1406,6 +1410,10 @@
     async function pateHeft(i) {
         const n = prompt('Gastrolle in Heft Nr. (leer = keine):', mPaten[i].heft || '');
         if (n !== null && await mApi('/admin/pate-heft', { hash: mPaten[i].hash, heft: parseInt(n) || null })) ladeMember();
+    }
+    async function pateAntwort(i) {
+        const text = document.getElementById('antwort-' + i).value.trim();
+        if (text && await mApi('/admin/pate-antwort', { hash: mPaten[i].hash, text })) ladeMember();
     }
     async function pateLoeschen(i) {
         if (confirm('Pate löschen?') && await mApi('/admin/pate-delete', { hash: mPaten[i].hash })) ladeMember();

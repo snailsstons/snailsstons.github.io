@@ -10,6 +10,7 @@ input[type=text],textarea{box-sizing:border-box;width:100%;background:#000;borde
 button{width:100%;background:#d4af37;color:#000;border:0;border-radius:10px;padding:14px;font-weight:800;font-size:1rem;margin-top:10px}
 button.leise{background:#222;color:#ccc}button:disabled{opacity:.5}
 #code{font:800 1.4rem monospace;color:#fff;border:1px dashed #d4af37;border-radius:10px;padding:14px;text-align:center;user-select:all}
+.post{background:#111;border-radius:10px;padding:8px 12px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}.post.chris{border:1px solid #d4af37}.post small{display:block;color:#888}
 #meldung{margin-top:12px;text-align:center;font-weight:700;color:#ff6666}
 </style></head><body>
 <a href="index.html">← Zurück</a>
@@ -38,6 +39,11 @@ button.leise{background:#222;color:#ccc}button:disabled{opacity:.5}
 <div id="code"></div>
 <p>Das ist dein Paten-Code. <b>Schreib ihn dir auf!</b> Ohne E-Mail können wir ihn nicht wiederherstellen.</p>
 <button id="kopie">📋 CODE KOPIEREN</button>
+<h2>✉️ Dein Postfach</h2>
+<p>Schreib mir zu deiner Rolle. Die Antwort siehst du hier beim nächsten Besuch.</p>
+<div id="post"></div>
+<textarea id="nachricht" rows="3" maxlength="1000" placeholder="Deine Nachricht"></textarea>
+<button id="schick">SENDEN</button>
 <p><a href="story-idee.html">✍️ Story-Idee einsenden</a></p>
 <button class="leise" id="raus">Auf diesem Gerät abmelden</button>
 <button class="leise" id="loeschen">Patenschaft löschen</button>
@@ -59,7 +65,7 @@ function zeige(p) {
   $('code').textContent = p.code;
   $('hallo').textContent = 'Willkommen, ' + p.name + '! ' + (p.heft ? 'Deine Gast-Schnecke: Heft ' + p.heft + ' 🎉' : 'Deine Gastrolle kommt noch.');
 }
-function merke(p) { try { localStorage.setItem('ss_pate', JSON.stringify(p)); } catch {} zeige(p); melde(''); }
+function merke(p, mitPost) { try { localStorage.setItem('ss_pate', JSON.stringify(p)); } catch {} zeige(p); melde(''); if (mitPost) holePost(); }
 function neuerCode(name) {
   const z = 'abcdefghjkmnpqrstuvwxyz23456789';
   const r = [...crypto.getRandomValues(new Uint32Array(10))].map(x => z[x % z.length]).join('');
@@ -73,14 +79,14 @@ $('form').addEventListener('submit', async e => {
   $('senden').disabled = true; melde('');
   try {
     await api('/pate', { code, name, wunsch: $('wunsch').value, ideen: $('ideen').checked, spende: $('spende').checked, website: $('website').value, einwilligung: $('ja').checked });
-    if (!$('website').value) merke({ code, name });
+    if (!$('website').value) { zeigePost([]); merke({ code, name }); }
   } catch { melde('Das hat nicht geklappt. Bitte versuch es später nochmal.'); }
   $('senden').disabled = false;
 });
 $('rein').onclick = async () => {
   const code = $('alt').value.trim().toLowerCase();
   if (!code) return;
-  try { const d = await api('/pate-login', { code }); merke({ code, name: d.name, heft: d.heft }); }
+  try { const d = await api('/pate-login', { code }); merke({ code, name: d.name, heft: d.heft }, true); }
   catch (e) { melde(e.status === 401 ? 'Diesen Code kennen wir nicht.' : 'Keine Verbindung, bitte später nochmal.'); }
 };
 $('kopie').onclick = () => navigator.clipboard.writeText(lesen().code);
@@ -90,8 +96,26 @@ $('loeschen').onclick = async () => {
   try { await api('/pate-delete', { code: lesen().code }); localStorage.removeItem('ss_pate'); zeige(null); melde('Gelöscht.'); }
   catch { melde('Löschen hat nicht geklappt, bitte später nochmal.'); }
 };
+function zeigePost(liste) {
+  $('post').replaceChildren(...liste.map(m => {
+    const e = document.createElement('div'), k = document.createElement('small');
+    e.className = 'post ' + m.von;
+    k.textContent = (m.von === 'chris' ? 'Chris' : 'Du') + ' · ' + m.datum.split('-').reverse().join('.');
+    e.append(k, m.text); return e;
+  }));
+}
+const holePost = () => { const p = lesen(); if (p) api('/pate-post', { code: p.code }).then(d => zeigePost(d.post)).catch(() => {}); };
+$('schick').onclick = async () => {
+  const text = $('nachricht').value.trim();
+  if (!text) return;
+  $('schick').disabled = true; melde('');
+  try { const d = await api('/pate-post', { code: lesen().code, text }); zeigePost(d.post); $('nachricht').value = ''; }
+  catch (e) { melde(e.status === 429 ? 'Dein Postfach ist voll, schreib uns auf Bluesky.' : 'Senden hat nicht geklappt. Dein Text bleibt stehen.'); }
+  $('schick').disabled = false;
+};
 const p = lesen();
 zeige(p);
+holePost();
 if (p) api('/pate-login', { code: p.code }).then(d => merke({ code: p.code, name: d.name, heft: d.heft })).catch(() => {});
 </script>
 </body></html>
