@@ -1,7 +1,7 @@
 hefte["0"] = {
   "titel": "Schmierheft",
   "released": true,
-  "cover": "cover.webp",
+  "cover": "cover.jpg",
   "video": "",
   "teaser": "Designer Seite",
   "locDna": "",
@@ -13,7 +13,7 @@ hefte["0"] = {
       "akt": "",
       "panels": [
         {
-          "bild": "0_1_P1.webp",
+          "bild": "0_1_P1.webg",
           "format": "2:3",
           "wide": true,
           "tall": false,
@@ -30,7 +30,24 @@ hefte["0"] = {
       "akt": "",
       "panels": [
         {
-          "bild": "0_2_P1.webp",
+          "bild": "0_2_P1.webg",
+          "format": "2:3",
+          "wide": true,
+          "tall": false,
+          "locDna": "",
+          "story": "",
+          "skript": "",
+          "caption": ""
+        }
+      ]
+    },
+    {
+      "nummer": 3,
+      "titel": "Kreative Pause im Park ...",
+      "akt": "",
+      "panels": [
+        {
+          "bild": "0_3_P1.webp",
           "format": "2:3",
           "wide": true,
           "tall": false,
