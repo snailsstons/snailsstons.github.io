@@ -10,8 +10,7 @@ window.playlistMap = [
       29,
       3,
       4,
-      8,
-      0
+      8
     ],
     "membersOnly": false
   },
@@ -55,7 +54,9 @@ window.playlistMap = [
   },
   {
     "titel": "Out of Topic",
-    "hefte": [],
+    "hefte": [
+      0
+    ],
     "membersOnly": false
   }
 ];
