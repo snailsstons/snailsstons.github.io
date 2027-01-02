@@ -934,7 +934,7 @@
             document.getElementById('info-display').innerText = `${getHeftLabel(HEFT_ID, currentData)} · SEITE 1/${currentData.seiten.length}`;
             // Typ + Titel im Header
             // Hefte mit Song bekommen den Hörcomic-Knopf
-            if (HEFT_ID === '8') document.getElementById('hoer-btn').style.display = 'flex';
+            if (HEFT_ID === '1' || HEFT_ID === '8') { const hb = document.getElementById('hoer-btn'); hb.href = 'hoercomic.html?heft=' + HEFT_ID; hb.style.display = 'flex'; }
             const typEl = document.getElementById('heft-typ-display');
             const titEl = document.getElementById('heft-titel-display');
             if (typEl) typEl.innerText = getHeftLabel(HEFT_ID, currentData);

@@ -29,7 +29,7 @@ input{width:64px;text-align:center}
 </style>
 </head>
 <body>
-<a href="comic-reader.html?heft=8" style="position:fixed;top:10px;left:10px;z-index:30;padding:6px 12px;border-radius:18px;background:rgba(0,0,0,.65);color:#fff;font-size:.8rem;text-decoration:none">← Zurück</a>
+<a id="back" href="comic-reader.html?heft=8" style="position:fixed;top:10px;left:10px;z-index:30;padding:6px 12px;border-radius:18px;background:rgba(0,0,0,.65);color:#fff;font-size:.8rem;text-decoration:none">← Zurück</a>
 <div id="stage"></div>
 <div id="balken"><i></i></div>
 <div id="info">Lade Seiten …</div>
@@ -49,13 +49,25 @@ input{width:64px;text-align:center}
 (function(){
   var $=function(i){return document.getElementById(i)};
   var HEFT=+(new URLSearchParams(location.search).get('heft')||8);
-  var SONG='8ac61c3d-23c2-4156-b9c4-5eba9d58b5df';
-  var SEITEN={5:10,8:11}[HEFT]||11;
-  // Anteil jeder Seite am Song (Zeilen im Liedtext)
-  var GEWICHT=HEFT===8?[11,12,4,8,14,6,4,8,8,6,9]:[];
-  var KEY='hoercomic_zeiten2_'+HEFT;
-  // Feste Zeiten zum Song: [Seite oder 'cover', Start jedes Panels in Sekunden]
-  var PLAN=HEFT===8?{laenge:'7:31',ab:[
+  // Ein Eintrag pro Heft: Suno-Song, Seitenzahl, Versstarts (ab) und Panel-Zeiten [Seite oder 'cover', Sekunden]
+  var HEFTE={
+    1:{titel:'Gruppe gelöscht',song:'0e81a5a0-5ac1-4a41-a03c-7230e1cef222',seiten:7,ende:208,
+      verse:[0,5,32,51,59,78,97,106,129,150,170,190,202],
+      plan:{laenge:'3:28',ab:[
+        [1,[0,5,14.6,21.7,24,28.7]],      // Intro + Vers 1
+        [2,[32,36,39,42,46]],             // Vers 2
+        ['cover',[51]],                   // Chorus
+        [3,[59,62,65,68,71,74]],          // Vers 3
+        [4,[78,81,84,87,90,93]],          // Vers 4
+        ['cover',[97]],                   // Chorus
+        [5,[106,110,114,118,122,125]],    // Vers 5
+        [6,[129,132.5,136,139.5,143,146.5]], // Vers 6
+        [7,[150,170,175,181,186,190]],    // Bridge, Vers 7, Outro
+        ['cover',[202]]                   // Schluss
+      ]}},
+    8:{titel:'Das grüne Land',song:'8ac61c3d-23c2-4156-b9c4-5eba9d58b5df',seiten:11,ende:451,
+      verse:[0,19,73,117,138,155,196,240,265,295,318,356,396,427,447],
+      plan:{laenge:'7:31',ab:[
     [1,[0,30,41,52,62]],          // Intro + Vers 1
     [2,[73,84,95,106]],           // Vers 2
     ['cover',[117]],              // Chorus
@@ -69,7 +81,14 @@ input{width:64px;text-align:center}
     [9,[356,363,369,376,383,389]],// Vers 8
     [10,[396,402,408,415,421]],   // Vers 9
     [11,[427]]                    // Outro
-  ]}:null;
+  ]}}
+  };
+  if(!HEFTE[HEFT])HEFT=8;
+  var H=HEFTE[HEFT],SONG=H.song,SEITEN=H.seiten,PLAN=H.plan;
+  var GEWICHT=[];
+  var KEY='hoercomic_zeiten2_'+HEFT;
+  document.title='Hörcomic: '+H.titel+' | SnailsStons';
+  $('back').href='comic-reader.html?heft='+HEFT;
   if(PLAN)$('dauer').value=PLAN.laenge;
   var schritte=[],nr=0,laeuft=false,takt=false,zeit=0,letzte=0,zeiten=null,getippt=[];
   try{zeiten=JSON.parse(localStorage.getItem(KEY));$('dauer').value=localStorage.getItem(KEY+'_d')||$('dauer').value}catch(e){}
@@ -114,7 +133,7 @@ input{width:64px;text-align:center}
     var cover=await ladeBild('heft'+HEFT+'/cover.webp')||await ladeBild('heft'+HEFT+'/cover.jpg');
     var neu=[];
     PLAN.ab.forEach(function(a,i){
-      var seite=a[0],z=a[1],ende=i+1<PLAN.ab.length?PLAN.ab[i+1][1][0]:451;
+      var seite=a[0],z=a[1],ende=i+1<PLAN.ab.length?PLAN.ab[i+1][1][0]:H.ende;
       var ps=seite==='cover'?[{seite:'Cover',img:cover,r:{x:0,y:0,w:1,h:1}}]:schritte.filter(function(s){return s.seite===seite});
       ps.forEach(function(s,k){
         var t=ps.length===z.length?z[k]:z[0]+(ende-z[0])*k/ps.length;
@@ -151,8 +170,8 @@ input{width:64px;text-align:center}
     return schritte.map(function(s){var t=bisher/summe*d;bisher+=s.w;return t});
   }
   // Liedtext: Abschnitte aus der Textdatei, Startzeiten in Sekunden
-  var TEXTAB=[0,19,73,117,138,155,196,240,265,295,318,356,396,427,447],verse=[];
-  if(HEFT===8)fetch('heft8/Heft8_Song.txt').then(function(a){return a.ok?a.text():''}).then(function(t){
+  var TEXTAB=H.verse,verse=[];
+  fetch('heft'+HEFT+'/Heft'+HEFT+'_Song.txt').then(function(a){return a.ok?a.text():''}).then(function(t){
     t.split('\n').forEach(function(z){z=z.trim();
       if(/^\[(Intro|Verse \d+|Chorus|Bridge|Outro|Spoken)\]$/.test(z))verse.push([]);
       else if(z&&z[0]!=='['&&verse.length)verse[verse.length-1].push(z)});
