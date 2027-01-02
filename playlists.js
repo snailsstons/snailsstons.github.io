@@ -13,7 +13,7 @@ window.playlistMap = [
       8,
       0
     ],
-    "membersOnly": true
+    "membersOnly": false
   },
   {
     "titel": "Stella allein unterwegs",
@@ -54,7 +54,7 @@ window.playlistMap = [
     ]
   },
   {
-    "titel": "⭐ Members Only",
+    "titel": "Out of Topic",
     "hefte": [],
     "membersOnly": false
   }
