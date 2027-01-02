@@ -225,6 +225,7 @@
                 <button class="btn btn-sec" style="flex:1;" onclick="navigator.clipboard.writeText(document.getElementById('m-text').value)">📋 KOPIEREN</button>
             </div>
         </div>
+        <div id="m-ideen"></div>
         <div id="m-anfragen"></div>
         <div id="m-liste"></div>
         <div class="card">
@@ -1274,6 +1275,11 @@
         const heute = new Date().toISOString().slice(0, 10);
         const de = s => String(s || '').split('-').reverse().join('.');
         const opt = l => ['bronze','silver','gold'].map(x => `<option value="${x}" ${x === l ? 'selected' : ''}>${x}</option>`).join('');
+        mIdeen = d.ideen || [];
+        document.getElementById('m-ideen').innerHTML = mIdeen.map((x, i) => `<div class="card" style="border-color:var(--gold);">
+            <b>✍️ ${esc(x.name || 'Anonym')}</b><br><span style="font-size:0.85rem;">${de(x.datum)}${x.heft ? ' · ' + esc(x.heft) : ''}</span>
+            <p style="font-size:0.9rem;white-space:pre-wrap;">${esc(x.idee)}</p>
+            <button class="btn btn-sec" onclick="ideeLoeschen(${i})">🗑 Löschen</button></div>`).join('');
         document.getElementById('m-anfragen').innerHTML = d.requests.map((a, i) => `<div class="card" style="border-color:var(--gold);">
             <b>📥 ${esc(a.name)}</b><br><span style="font-size:0.85rem;">${esc(a.email)} · ${de(a.datum)}</span>
             ${a.notiz ? `<p style="font-size:0.85rem;color:#aaa;">${esc(a.notiz)}</p>` : ''}
@@ -1288,7 +1294,7 @@
             <div style="display:flex;gap:6px;">${[1,3,12].map(n => `<button class="btn btn-sec" style="flex:1;" onclick="verlaengern(${i},${n})">+${n} Mon.</button>`).join('')}</div>
             <div style="display:flex;gap:6px;margin-top:6px;"><button class="btn btn-sec" style="flex:1;" onclick="neuToken(${i})">🔑 Neuer Token</button>
             <button class="btn btn-sec" style="flex:1;background:var(--danger);" onclick="loeschen(${i})">🗑 Löschen</button></div></div>`).join('');
-        mMeld(`${d.requests.length} Anfragen · ${d.members.length} Member`, 'var(--success)');
+        mMeld(`${mIdeen.length} Ideen · ${d.requests.length} Anfragen · ${d.members.length} Member`, 'var(--success)');
     }
     function plusMonate(ab, n) { const d = new Date(ab + 'T12:00:00Z'); d.setUTCMonth(d.getUTCMonth() + Number(n)); return d.toISOString().slice(0, 10); }
     async function mToken(name) {
@@ -1320,6 +1326,11 @@
         const f = id => document.getElementById(id);
         if (!f('m-name').value.trim()) return mMeld('Name fehlt.', 'var(--danger)');
         if (await anlegen(f('m-name').value.trim(), f('m-email').value.trim(), f('m-level').value, f('m-dauer').value)) { f('m-name').value = ''; f('m-email').value = ''; }
+    }
+    let mIdeen = [];
+    async function ideeLoeschen(i) {
+        if (!confirm('Idee löschen?')) return;
+        if (await mApi('/admin/idee-delete', { id: mIdeen[i].id })) ladeMember();
     }
     async function ablehnen(i) {
         if (!confirm('Anfrage löschen?')) return;
