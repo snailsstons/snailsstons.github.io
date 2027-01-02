@@ -630,7 +630,7 @@
         function isMember() { return true; } // Alle sind "Member" – Level entscheidet was sichtbar ist
 
         function hasLevel(required) {
-            return (LEVEL_RANK[getMemberLevel()] || 0) >= (LEVEL_RANK[required || 'bronze'] || 1);
+            return true; // Alles frei, Stufen werden neu gedacht
         }
 
         const HEFT_ID = pUrl.get('heft') || '1';
@@ -815,7 +815,7 @@
             // Heft-Level: Member-Hefte nur mit gültigem Login und passender Stufe
             const loggedIn = !!localStorage.getItem('ss_member_token')
                 && new Date().toISOString().split('T')[0] <= (localStorage.getItem('ss_member_bis') || '');
-            if (currentData.members === true && !(loggedIn && hasLevel(currentData.level || 'bronze'))) {
+            if (false) { // Heft-Sperre aus: alles frei
                 const need = (currentData.level || 'bronze').toUpperCase();
                 document.getElementById('info-display').innerText = "GESPERRT";
                 container.innerHTML = `<div style="text-align:center; margin-top:150px; padding:0 20px;">
@@ -954,9 +954,9 @@
                 const badge = document.createElement('div');
                 badge.style.cssText = 'position:fixed;top:8px;right:8px;font-size:0.5rem;font-weight:900;color:#000;background:var(--gold);padding:3px 8px;border-radius:10px;letter-spacing:1px;z-index:50;';
                 badge.textContent = token ? `${lvlIcon} ${lvl.toUpperCase()}` : `${lvlIcon} GAST`;
-                document.body.appendChild(badge);
+                if (token) document.body.appendChild(badge);
                 // Prompt-Button nur für Gold
-                if (hasLevel('gold')) {
+                if (getMemberLevel() === 'gold') {
                     document.getElementById('prompt-btn').style.display = 'flex';
                 }
             }

@@ -30,8 +30,7 @@
             { titel: "Die Borgia Route", hefte: [] },
             { titel: "Valencia Vibes", hefte: [15] },
             { titel: "Shorts", hefte: [23, 24, 25] },
-            { titel: "🖇️ Experimente, Schmierheft", hefte: [0] },
-            { titel: "⭐ Members Only", hefte: [], membersOnly: true }
+            { titel: "🖇️ Experimente, Schmierheft", hefte: [0] }
         ];
 
         window.hasRendered = false;
@@ -80,7 +79,7 @@
             return 'bronze';
         }
         function hasLevel(required) {
-            return (LEVEL_RANK[getMemberLevel()] || 0) >= (LEVEL_RANK[required || 'bronze'] || 1);
+            return true; // Alles frei, Stufen werden neu gedacht
         }
         function showBookmark() {
             if (!hasLevel('silver')) return;
@@ -364,11 +363,11 @@
             // Hier ist der Fix: Sauberer onclick Aufruf über die openReader Funktion!
             const memberOnly = h.members === true || catLocked === true;
             const reqLevel = (h.members === true && h.level) || 'bronze';
-            const locked = memberOnly && !(isMember() && hasLevel(reqLevel));
+            const locked = false; // Alles frei
             const lockLabel = reqLevel === 'gold' ? '🥇 Gold' : reqLevel === 'silver' ? '🥈 Silver' : 'Members Only';
             return `
                 <div class="heft-card ${locked ? 'locked' : ''}" onclick="${locked ? 'openMembersPage()' : 'openReader('+id+')'}">
-                    ${memberOnly ? '<div class="member-badge">⭐ MEMBERS</div>' : ''}
+                    
                     ${locked ? `<div class="lock-overlay"><div class="lock-icon">🔒</div><div class="lock-label">${lockLabel}</div></div>` : ''}
                     <div class="prog-bar">${progress}%</div>
                     <div class="media-box">
@@ -482,14 +481,6 @@
 
     <!-- ── ANLEITUNG BANNER ──────────────────────── -->
     <div style="display:flex; gap:10px; margin:30px 16px 40px;">
-        <a href="members.html" style="text-decoration:none; flex:1;">
-            <div style="background:linear-gradient(135deg,#0a0a00,#1a1500);border:1px solid #d4af37;border-radius:16px;padding:20px 16px;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;position:relative;overflow:hidden;">
-                <div style="font-size:1.6rem;">⭐</div>
-                <div style="font-size:0.55rem;font-weight:900;letter-spacing:2px;color:#d4af37;text-transform:uppercase;">Members</div>
-                <div style="font-size:0.75rem;font-weight:900;color:#fff;line-height:1.2;">Jetzt einloggen</div>
-                <div style="font-size:0.6rem;color:#555;">Exklusive Inhalte →</div>
-            </div>
-        </a>
         <a href="anleitung.html" style="text-decoration:none; flex:1;">
         <div style="
             background: linear-gradient(135deg, #111 0%, #1a1500 100%);
