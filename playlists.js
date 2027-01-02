@@ -10,7 +10,8 @@ window.playlistMap = [
       29,
       3,
       4,
-      8
+      8,
+      0
     ],
     "membersOnly": false
   },
@@ -25,9 +26,7 @@ window.playlistMap = [
   },
   {
     "titel": "Dragons Chain Gallerie",
-    "hefte": [
-      0
-    ]
+    "hefte": []
   },
   {
     "titel": "In Arbeit !! ",
